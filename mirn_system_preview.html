@@ -386,12 +386,12 @@
     }
     @media print {
       body > * { display: none !important; }
-      .pdf-preview-modal { display: flex !important; position: static !important; background: white !important; }
-      .pdf-preview-modal > div { border: none !important; box-shadow: none !important; max-width: 100% !important; max-height: none !important; overflow: visible !important; }
-      .pdf-preview-modal .pdf-paper { display: block !important; }
-      .pdf-preview-modal button { display: none !important; }
-      .pdf-preview-modal .flex.justify-between.items-center.border-b { display: none !important; }
-      .pdf-preview-modal .flex.justify-between.items-center.pt-2 { display: none !important; }
+      .pdf-preview-modal:not(.hidden) { display: flex !important; position: static !important; background: white !important; }
+      .pdf-preview-modal:not(.hidden) > div { border: none !important; box-shadow: none !important; max-width: 100% !important; max-height: none !important; overflow: visible !important; }
+      .pdf-preview-modal:not(.hidden) .pdf-paper { display: block !important; }
+      .pdf-preview-modal:not(.hidden) button { display: none !important; }
+      .pdf-preview-modal:not(.hidden) .flex.justify-between.items-center.border-b { display: none !important; }
+      .pdf-preview-modal:not(.hidden) .flex.justify-between.items-center.pt-2 { display: none !important; }
     }
   </style>
 </head>
@@ -3198,6 +3198,23 @@
       return { lang, dir, t: dict[lang] || dict.ar };
     }
 
+    function translateUnit(u, lang) {
+      const val = (u || '').trim();
+      const targetLang = lang || currentLang || 'ar';
+      const unitMap = {
+        'م²': { ar: 'م²', he: 'מ"ר', en: 'm²' },
+        'מ"ר': { ar: 'م²', he: 'מ"ר', en: 'm²' },
+        'm²': { ar: 'م²', he: 'מ"ר', en: 'm²' },
+        'حبة': { ar: 'حبة', he: "יח'", en: 'pcs' },
+        "יח'": { ar: 'حبة', he: "יח'", en: 'pcs' },
+        'pcs': { ar: 'حبة', he: "יח'", en: 'pcs' },
+        'كرتونة': { ar: 'كرتونة', he: 'קרטון', en: 'box' },
+        'קרטון': { ar: 'كرتونة', he: 'קרטון', en: 'box' },
+        'box': { ar: 'كرتونة', he: 'קרטון', en: 'box' }
+      };
+      return (unitMap[val] && unitMap[val][targetLang]) || val;
+    }
+
     function previewInvoicePdf(invNumOrId) {
       const { lang, dir, t } = getPdfI18n();
       const alignEdge = lang === 'en' ? 'text-right' : 'text-left';
@@ -3237,7 +3254,7 @@
             <tr class="border-b border-gray-200">
               <td class="p-2 border border-gray-300 font-mono text-center">${idx + 1}</td>
               <td class="p-2 border border-gray-300 font-bold text-gray-800">${item.productName || t.invDefaultItem}</td>
-              <td class="p-2 border border-gray-300 text-center font-mono">${item.qty || 1} ${item.unit || ''}</td>
+              <td class="p-2 border border-gray-300 text-center font-mono">${item.qty || 1} ${translateUnit(item.unit, lang)}</td>
               <td class="p-2 border border-gray-300 font-mono ${alignEdge}">₪ ${(item.unitPrice || (lineTot / (item.qty || 1))).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
               <td class="p-2 border border-gray-300 font-mono font-bold ${alignEdge}">₪ ${lineTot.toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
             </tr>
@@ -3549,10 +3566,12 @@
       rows.forEach(r => {
         const cells = r.querySelectorAll('td');
         if (cells.length >= 7) {
+          const typeKeyEl = cells[2].querySelector('[data-key]');
+          const typeTxt = typeKeyEl ? tr(typeKeyEl.getAttribute('data-key')) : cells[2].textContent;
           tableRows += `<tr class="border-b border-gray-200">
             <td class="p-1.5 border border-gray-300 text-[10px]">${cells[0].textContent}</td>
             <td class="p-1.5 border border-gray-300 font-mono text-[10px]">${cells[1].textContent}</td>
-            <td class="p-1.5 border border-gray-300 text-[10px]">${cells[2].textContent}</td>
+            <td class="p-1.5 border border-gray-300 text-[10px]">${typeTxt}</td>
             <td class="p-1.5 border border-gray-300 text-[10px]">${cells[3].textContent}</td>
             <td class="p-1.5 border border-gray-300 font-mono text-[10px]">${cells[4].textContent}</td>
             <td class="p-1.5 border border-gray-300 font-mono text-[10px]">${cells[5].textContent}</td>
@@ -5144,22 +5163,25 @@
             invBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-gray-500" data-key="noProductsRecorded">${tr('noProductsRecorded')}</td></tr>`;
           } else {
             window.productsCache.forEach((p, id) => {
-              const unitLabel = p.unitType === 'piece' ? 'حبة' : 'م²';
+              const unitLabel = p.unitType === 'piece' ? translateUnit('حبة') : translateUnit('م²');
+              const boxLabel = translateUnit('كرتونة');
+              const sqLabel = translateUnit('م²');
               const stock = p.currentStock || 0;
-              const statusClass = stock <= (p.minStockAlert || 0) ? 'bg-red-500/20 text-red-300' : 'bg-green-500/20 text-green-300';
-              const statusText = stock <= (p.minStockAlert || 0) ? '⚠ منخفض' : '✓ وافر';
-              const tr = document.createElement('tr');
-              tr.id = 'row-' + id;
-              tr.innerHTML = `
+              const isLow = stock <= (p.minStockAlert || 0);
+              const statusClass = isLow ? 'bg-red-500/20 text-red-300' : 'bg-green-500/20 text-green-300';
+              const statusKey = isLow ? 'stockLowBadge' : 'stockOkBadge';
+              const trEl = document.createElement('tr');
+              trEl.id = 'row-' + id;
+              trEl.innerHTML = `
                 <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold">${p.sku || ''}</td>
                 <td class="py-2.5 px-3 text-white font-medium">${p.name || ''}</td>
                 <td class="py-2.5 px-3 font-mono stock-qty">${stock.toLocaleString('en-US', {minimumFractionDigits:1, maximumFractionDigits:1})} ${unitLabel}</td>
                 <td class="py-2.5 px-3 font-mono cost-val">₪ ${(p.purchaseCost || 0).toFixed(2)}</td>
                 <td class="py-2.5 px-3 font-mono text-[#C5A059]">₪ ${(p.sellingPrice || 0).toFixed(2)}</td>
-                <td class="py-2.5 px-3 packing-info">${p.meterPerBox ? (stock / p.meterPerBox).toFixed(1) + ' كرتونة (' + p.meterPerBox + ' م²/كرتونة)' : '-'}</td>
-                <td class="py-2.5 px-3 status-cell"><span class="px-2 py-0.5 rounded ${statusClass} font-semibold flex items-center gap-1 w-max">${statusText}</span></td>
+                <td class="py-2.5 px-3 packing-info">${p.meterPerBox ? (stock / p.meterPerBox).toFixed(1) + ' ' + boxLabel + ' (' + p.meterPerBox + ' ' + sqLabel + '/' + boxLabel + ')' : '-'}</td>
+                <td class="py-2.5 px-3 status-cell"><span class="px-2 py-0.5 rounded ${statusClass} font-semibold flex items-center gap-1 w-max" data-key="${statusKey}">${tr(statusKey)}</span></td>
               `;
-              invBody.appendChild(tr);
+              invBody.appendChild(trEl);
             });
           }
         }
@@ -5349,7 +5371,7 @@
               tr.innerHTML = `
                 <td class="py-2.5 px-3 font-mono text-gray-300">${r.date || ''}</td>
                 <td class="py-2.5 px-3 font-mono text-[#C5A059]">${r.receiptNumber || doc.id}</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-green-500/20 text-green-300">${tr('typeReceipt')}</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-green-500/20 text-green-300" data-key="typeReceipt">${tr('typeReceipt')}</span></td>
                 <td class="py-2.5 px-3">${r.notes || ''}</td>
                 <td class="py-2.5 px-3 font-mono text-gray-500">-</td>
                 <td class="py-2.5 px-3 font-mono text-green-400">₪ ${(r.amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
@@ -5406,7 +5428,7 @@
               str.innerHTML = `
                 <td class="py-2.5 px-3 font-mono text-gray-400 whitespace-nowrap">${s.date || ''}</td>
                 <td class="py-2.5 px-3 font-mono text-[#C5A059] whitespace-nowrap">${s.invoiceNumber || doc.id}</td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">${tr('typeTaxInv')}</span></td>
+                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300" data-key="typeTaxInv">${tr('typeTaxInv')}</span></td>
                 <td class="py-2.5 px-3">${s.customerName || ''}</td>
                 <td class="py-2.5 px-3 font-mono text-orange-400 font-semibold whitespace-nowrap">₪ ${(s.payDebt || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
                 <td class="py-2.5 px-3 font-mono text-gray-500">-</td>
