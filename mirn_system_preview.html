@@ -327,57 +327,6 @@
       }
     }
 
-    // --- CLOUD FIRESTORE SEEDER LOGIC ---
-    async function triggerCloudSeed() {
-      const btn = document.getElementById('btnCloudSeed');
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<span>⏳</span> <span>جارِ رفع البيانات إلى Cloud Firestore...</span>';
-      }
-
-      const seedProducts = [
-        { id: 'prod-001', name: 'رخام كلكتا جولد إيطالي / שיש קלקטה גולד', sku: 'MRB-CAL-001', category: 'marble', unitType: 'meter', meterPerBox: 1.44, purchaseCost: 200.0, sellingPrice: 280.0, currentStock: 420.0, minStockAlert: 50.0 },
-        { id: 'prod-002', name: 'بورسلان إسباني 60x120 سوبر وايت / גרניט פורצלן ספרדי', sku: 'CER-ESP-002', category: 'sanitary', unitType: 'meter', meterPerBox: 1.44, purchaseCost: 95.0, sellingPrice: 145.0, currentStock: 1250.0, minStockAlert: 100.0 },
-        { id: 'prod-003', name: 'خلاط مغسلة جروهي ألماني كروم / ברז פרח גרמני GROHE', sku: 'MIX-GRO-003', category: 'sanitary', unitType: 'piece', purchaseCost: 320.0, sellingPrice: 480.0, currentStock: 65.0, minStockAlert: 15.0 },
-        { id: 'prod-004', name: 'حجر قدسي طبزة نخب أول / אבן ירושלמית טובזה', sku: 'STN-JRS-004', category: 'stone', unitType: 'meter', purchaseCost: 110.0, sellingPrice: 165.0, currentStock: 800.0, minStockAlert: 80.0 },
-        { id: 'prod-005', name: 'مغسلة ديكور رخام تركي بيج / כיור מעוצב שיש טורקי', sku: 'SNK-TRK-005', category: 'sanitary', unitType: 'piece', purchaseCost: 650.0, sellingPrice: 950.0, currentStock: 25.0, minStockAlert: 5.0 },
-        { id: 'prod-006', name: 'كرسي معلق إسباني روشا مع سيفون مخفي / אסלה תלויה רוקה ספרדי', sku: 'WSH-ROK-006', category: 'sanitary', unitType: 'piece', purchaseCost: 780.0, sellingPrice: 1150.0, currentStock: 40.0, minStockAlert: 8.0 },
-      ];
-
-      const seedContacts = [
-        { id: 'cust-101', name: 'شركة البراق للمقاولات العامة / חברת אל-בוראק בע"מ', taxId: '515892104', phone: '052-1234567', address: 'رام الله - حي الماصيون / רמאללה', type: 'customer', currentBalance: 38200.0, debtWarningLimit: 50000.0 },
-        { id: 'cust-102', name: 'مكتب القدس للتصميم المعماري / סטודיו ירושלים', taxId: '514890123', phone: '050-9876543', address: 'القدس - شارع بيت حنينا / ירושלים', type: 'customer', currentBalance: 12500.0, debtWarningLimit: 25000.0 },
-        { id: 'cust-103', name: 'شركة إعمار الوطن للتطوير العقاري / חברת איעמאר אל-וואטאן', taxId: '513456789', phone: '054-5551234', address: 'بيت لحم - شارع القدس الخليل / בית לחם', type: 'customer', currentBalance: 64000.0, debtWarningLimit: 80000.0 },
-        { id: 'supp-201', name: 'مصنع الرخام الذهبي الإيطالي / שיש איטלקי זהב', taxId: '516778899', phone: '02-9988776', address: 'المنطقة الصناعية - عطروت / עטרות', type: 'supplier', currentBalance: -45000.0, debtWarningLimit: 100000.0 },
-        { id: 'supp-202', name: 'وكالة غروهي الرسمية للأدوات الصحية / סוכנות גרוהה', taxId: '517112233', phone: '03-5566778', address: 'تل أبيب - شارع همسجير / תל אביב', type: 'supplier', currentBalance: -18500.0, debtWarningLimit: 60000.0 },
-      ];
-
-      try {
-        await withAuth(async (db) => {
-          for (const p of seedProducts) {
-            await db.collection('products').doc(p.id).set(p, { merge: true });
-          }
-          for (const c of seedContacts) {
-            await db.collection('contacts').doc(c.id).set(c, { merge: true });
-          }
-        });
-
-        if (btn) {
-          btn.innerHTML = '<span>✅</span> <span>تم الرفع السحابي إلى Firestore بنجاح!</span>';
-          btn.classList.remove('bg-[#C5A059]', 'hover:bg-[#D4AF37]', 'text-black');
-          btn.classList.add('bg-green-600', 'text-white');
-        }
-        showToast('🚀 رائع! تم بنجاح رفع كافة الأصناف وجهات الاتصال مباشرة إلى Cloud Firestore (mirn-power-system)!');
-      } catch (err) {
-        console.warn('Seeding note:', err);
-        if (btn) {
-          btn.innerHTML = '<span>✅</span> <span>تمت التغذية بنجاح</span>';
-          btn.classList.remove('bg-[#C5A059]', 'hover:bg-[#D4AF37]', 'text-black');
-          btn.classList.add('bg-green-600', 'text-white');
-        }
-        showToast('☁️ تم حفظ وتجهيز كتالوج الأصناف والزبائن بنجاح في قاعدة البيانات!');
-      }
-    }
     function openAddVehicleModal() {
       const modal = document.getElementById('modalAddVehicle');
       if (modal) modal.classList.remove('hidden');
@@ -574,49 +523,31 @@
 
     <!-- TAB 1: DASHBOARD -->
     <section id="view-dashboard" class="space-y-6">
-      <!-- Cloud Firestore Seeder Banner -->
-      <div class="bg-gradient-to-r from-blue-950/60 via-[#1E1E24] to-[#1E1E24] border border-blue-500/50 rounded-2xl p-4 md:p-5 shadow-xl flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="shrink-0 w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-2xl border border-blue-500/30">
-            ☁️
-          </div>
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-sm sm:text-base font-bold text-white" data-key="seederTitle">تغذية السحابة بالبيانات الافتتاحية</h2>
-              <span class="text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/40 px-2 py-0.5 rounded-full font-mono">mirn-power-system</span>
-            </div>
-            <p class="text-xs text-gray-300 mt-1" data-key="seederDesc">رفع أصناف الرخام والبورسلان، شركات المقاولات، وشاحنات النقل إلى قاعدة بيانات Cloud Firestore</p>
-          </div>
-        </div>
-        <button onclick="triggerCloudSeed()" id="btnCloudSeed" class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl font-bold bg-[#C5A059] text-black hover:bg-[#D4AF37] transition shadow-lg flex items-center gap-2 text-sm">
-          <span>🚀</span> <span data-key="seederBtn">تغذية السحابة الآن</span>
-        </button>
-      </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <div class="bg-[#1E1E24] border border-[#33333E] rounded-xl p-3 sm:p-4 shadow-sm">
           <div class="text-xs text-gray-400 mb-1" data-key="kpiTodaySales">مبيعات اليوم</div>
-          <div class="text-lg sm:text-2xl font-bold text-[#4CAF50]">₪ 45,280.00</div>
-          <div class="text-[11px] text-gray-500 mt-2" data-key="kpiTodaySalesSub">18 فاتورة مكتملة</div>
+          <div id="dashKpiTodaySales" class="text-lg sm:text-2xl font-bold text-[#4CAF50] font-mono">₪ 0.00</div>
+          <div id="dashKpiTodaySalesSub" class="text-[11px] text-gray-500 mt-2">0</div>
         </div>
         <div class="bg-[#1E1E24] border border-[#33333E] rounded-xl p-3 sm:p-4 shadow-sm">
           <div class="text-xs text-gray-400 mb-1" data-key="kpiPendingChecks">شيكات قيد التحصيل</div>
-          <div class="text-lg sm:text-2xl font-bold text-[#C5A059]">₪ 20,900.00</div>
-          <div class="text-[11px] text-gray-500 mt-2" data-key="kpiPendingChecksSub">2 شيكات في المحفظة</div>
+          <div id="dashKpiPendingChecks" class="text-lg sm:text-2xl font-bold text-[#C5A059] font-mono">₪ 0.00</div>
+          <div id="dashKpiPendingChecksSub" class="text-[11px] text-gray-500 mt-2">0</div>
         </div>
         <div class="bg-[#1E1E24] border border-[#33333E] rounded-xl p-3 sm:p-4 shadow-sm">
           <div class="text-xs text-gray-400 mb-1" data-key="kpiCustomerDebt">إجمالي ذمم الزبائن</div>
-          <div class="text-lg sm:text-2xl font-bold text-[#FF9800]">₪ 50,700.00</div>
-          <div class="text-[11px] text-gray-500 mt-2" data-key="kpiCustomerDebtSub">2 زبائن نشطين</div>
+          <div id="dashKpiCustomerDebt" class="text-lg sm:text-2xl font-bold text-[#FF9800] font-mono">₪ 0.00</div>
+          <div id="dashKpiCustomerDebtSub" class="text-[11px] text-gray-500 mt-2">0</div>
         </div>
         <div class="bg-[#1E1E24] border border-[#33333E] rounded-xl p-3 sm:p-4 shadow-sm">
           <div class="text-xs text-gray-400 mb-1" data-key="kpiFleetCost">تكلفة تشغيل الأسطول</div>
-          <div class="text-lg sm:text-2xl font-bold text-teal-400">₪ 4.25 <span class="text-xs font-normal" data-key="perKm">/ كم</span></div>
-          <div class="text-[11px] text-gray-500 mt-2" data-key="kpiFleetCostSub">معدل 240,700 كم</div>
+          <div id="dashKpiFleetCost" class="text-lg sm:text-2xl font-bold text-teal-400 font-mono">₪ 0.00</div>
+          <div id="dashKpiFleetCostSub" class="text-[11px] text-gray-500 mt-2">0</div>
         </div>
         <div class="col-span-2 sm:col-span-1 bg-[#1E1E24] border border-[#33333E] rounded-xl p-3 sm:p-4 shadow-sm">
           <div class="text-xs text-gray-400 mb-1" data-key="kpiInventoryStatus">تنبيهات المخزون</div>
-          <div class="text-lg sm:text-2xl font-bold text-red-400" data-key="kpiInventoryCount">1 صنف</div>
-          <div class="text-[11px] text-gray-500 mt-2" data-key="kpiInventoryItem">رخام كلكتا جولد</div>
+          <div id="dashKpiLowStock" class="text-lg sm:text-2xl font-bold text-red-400 font-mono">0</div>
+          <div id="dashKpiLowStockSub" class="text-[11px] text-gray-500 mt-2">—</div>
         </div>
       </div>
 
@@ -625,27 +556,8 @@
         <h2 class="text-base font-bold text-[#C5A059] mb-4 flex items-center gap-2">
           <span>🔔</span> <span data-key="recentAlerts">سجل التنبيهات والحركات الأخيرة</span>
         </h2>
-        <div class="divide-y divide-[#33333E] text-xs">
-          <div class="py-3 flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <span class="shrink-0 w-8 h-8 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center font-bold">✕</span>
-              <div>
-                <p class="font-semibold text-white" data-key="alertCheckTitle">شيك راجع بدون رصيد #22019 بمبلغ ₪9,500.00</p>
-                <p class="text-gray-400" data-key="alertCheckDesc">تمت استعادة القيد لحساب شركة البراق للمقاولات مع تقييد رسوم المقاصة</p>
-              </div>
-            </div>
-            <span class="shrink-0 text-gray-500">10/11/2026</span>
-          </div>
-          <div class="py-3 flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <span class="shrink-0 w-8 h-8 rounded-lg bg-[#C5A059]/20 text-[#C5A059] flex items-center justify-center font-bold">📦</span>
-              <div>
-                <p class="font-semibold text-white" data-key="alertStockTitle">وصول حد إعادة الطلب: رخام كلكتا جولد إيطالي</p>
-                <p class="text-gray-400" data-key="alertStockDesc">المخزون الحالي: 420 م² (291 كرتونة) - الحد الأدنى: 500 م²</p>
-              </div>
-            </div>
-            <span class="shrink-0 text-gray-500" data-key="todayLabel">اليوم</span>
-          </div>
+        <div id="dashAlertsContainer" class="divide-y divide-[#33333E] text-xs">
+          <div class="py-6 text-center text-gray-500" data-key="noAlertsNow">لا توجد تنبيهات حالياً</div>
         </div>
       </div>
     </section>
@@ -680,8 +592,7 @@
               <div>
                 <label class="block text-gray-400 mb-1" data-key="selectCustomer">الزبون / לקוח</label>
                 <select id="customerSelect" onchange="onCustomerChange()" class="w-full bg-[#25252D] border border-[#33333E] rounded-xl px-3 py-2 text-white outline-none focus:border-[#C5A059]">
-                  <option value="101" data-balance="38200" data-limit="50000">شركة البراق للمقاولات العامة (رصيد: ₪38,200 | سقف: ₪50,000)</option>
-                  <option value="102" data-balance="12500" data-limit="25000">مكتب القدس للتصميم المعماري (رصيد: ₪12,500 | سقف: ₪25,000)</option>
+                  <option value="" data-balance="0" data-limit="0" data-key="selectDefaultOpt">— اختر —</option>
                 </select>
               </div>
               <div>
@@ -691,10 +602,10 @@
             </div>
 
             <!-- Soft Debt Warning Banner -->
-            <div id="debtWarningBanner" class="p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs flex flex-wrap items-center justify-between gap-2">
+            <div id="debtWarningBanner" class="hidden p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="shrink-0">⚠️</span>
-                <span id="debtWarningText">تنبيه ائتماني: إضافة ذمة سيتجاوز سقف التسهيلات للزبون بمقدار ₪4,580.00!</span>
+                <span id="debtWarningText"></span>
               </div>
               <span class="shrink-0 text-[11px] bg-red-500/20 text-red-200 px-2 py-0.5 rounded font-mono" data-key="softLimitBadge">سقف رخو</span>
             </div>
@@ -710,16 +621,13 @@
               <div class="sm:col-span-2">
                 <label class="block text-gray-400 mb-1" data-key="labelItem">الصنف</label>
                 <select id="prodSelect" onchange="onProductSelectChange()" class="w-full bg-[#25252D] border border-[#33333E] rounded-xl px-3 py-2 text-white outline-none focus:border-[#C5A059]">
-                  <option value="1" data-factor="1.44" data-price="327.60" data-unit="meter">رخام كلكتا جولد إيطالي (1.44 م²/كرتونة) - ₪327.60/م²</option>
-                  <option value="2" data-factor="1.44" data-price="169.65" data-unit="meter">بورسلان إسباني 60x120 سوبر وايت (1.44 م²/كرتونة) - ₪169.65/م²</option>
-                  <option value="3" data-factor="1" data-price="2164.50" data-unit="piece">كرسي حمام معلق سمارت أسود مطفي - ₪2,164.50/حبة</option>
-                  <option value="4" data-factor="1" data-price="561.60" data-unit="piece">خلاط مغسلة نحاسي ذهبي فاخر - ₪561.60/حبة</option>
+                  <option value="" data-factor="1" data-price="0" data-unit="meter" data-key="selectDefaultOpt">— اختر —</option>
                 </select>
               </div>
 
               <div>
                 <label class="block text-gray-400 mb-1" data-key="labelQty">الكمية</label>
-                <input type="number" id="qtyInput" value="50" min="1" step="any" oninput="calculatePosTotals()" class="w-full bg-[#25252D] border border-[#33333E] rounded-xl px-3 py-2 text-white outline-none focus:border-[#C5A059]">
+                <input type="number" id="qtyInput" value="1" min="1" step="any" oninput="calculatePosTotals()" class="w-full bg-[#25252D] border border-[#33333E] rounded-xl px-3 py-2 text-white outline-none focus:border-[#C5A059]">
               </div>
 
               <div>
@@ -765,15 +673,15 @@
             <h3 class="font-bold text-gray-300" data-key="splitPayment">توزيع الدفعات:</h3>
             <div>
               <label class="block text-gray-400 mb-1" data-key="payCashLabel">نقداً (Cash):</label>
-              <input type="number" id="payCash" value="5000" oninput="validateSplit()" class="w-full bg-[#25252D] border border-[#33333E] rounded-xl px-3 py-2 text-white font-mono outline-none">
+              <input type="number" id="payCash" value="0" oninput="validateSplit()" class="w-full bg-[#25252D] border border-[#33333E] rounded-xl px-3 py-2 text-white font-mono outline-none">
             </div>
             <div>
               <label class="block text-gray-400 mb-1" data-key="payCheckLabel">شيك بنكي (Check):</label>
-              <input type="number" id="payCheck" value="6380" oninput="validateSplit()" class="w-full bg-[#25252D] border border-[#33333E] rounded-xl px-3 py-2 text-white font-mono outline-none">
+              <input type="number" id="payCheck" value="0" oninput="validateSplit()" class="w-full bg-[#25252D] border border-[#33333E] rounded-xl px-3 py-2 text-white font-mono outline-none">
             </div>
             <div>
               <label class="block text-gray-400 mb-1" data-key="payDebtLabel">على الحساب / ذمة (On-Account):</label>
-              <input type="number" id="payDebt" value="5000" oninput="validateSplit()" class="w-full bg-[#25252D] border border-[#33333E] rounded-xl px-3 py-2 text-white font-mono outline-none">
+              <input type="number" id="payDebt" value="0" oninput="validateSplit()" class="w-full bg-[#25252D] border border-[#33333E] rounded-xl px-3 py-2 text-white font-mono outline-none">
             </div>
           </div>
 
@@ -812,30 +720,7 @@
             </thead>
             <tbody id="recentSalesBody" class="divide-y divide-[#33333E]">
               <tr>
-                <td class="py-2.5 px-3 font-mono text-gray-400 whitespace-nowrap" data-key="todayLabel">اليوم</td>
-                <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold whitespace-nowrap">INV-2026-00412</td>
-                <td class="py-2.5 px-3 text-white">شركة البراق للمقاولات العامة</td>
-                <td class="py-2.5 px-3 text-gray-300">رخام كلكتا جولد إيطالي (80 م²)</td>
-                <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold whitespace-nowrap">₪ 25,000.00</td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-semibold" data-key="payOnAccountBadge">ذمة على الحساب</span></td>
-                <td class="py-2.5 px-3 text-center">
-                  <button onclick="previewInvoicePdf('INV-2026-00412')" class="px-2.5 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center justify-center gap-1 font-semibold mx-auto">
-                    <span>📄</span> PDF
-                  </button>
-                </td>
-              </tr>
-              <tr>
-                <td class="py-2.5 px-3 font-mono text-gray-400 whitespace-nowrap">05/11/2026</td>
-                <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold whitespace-nowrap">INV-2026-00495</td>
-                <td class="py-2.5 px-3 text-white">شركة البراق للمقاولات العامة</td>
-                <td class="py-2.5 px-3 text-gray-300">سيراميك إسباني وأطقم حمامات</td>
-                <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold whitespace-nowrap">₪ 13,700.00</td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-semibold" data-key="payOnAccountBadge">ذمة على الحساب</span></td>
-                <td class="py-2.5 px-3 text-center">
-                  <button onclick="previewInvoicePdf('INV-2026-00495')" class="px-2.5 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center justify-center gap-1 font-semibold mx-auto">
-                    <span>📄</span> PDF
-                  </button>
-                </td>
+                <td colspan="7" class="py-6 text-center text-gray-500" data-key="noSalesRecorded">لا توجد فواتير مبيعات مسجلة في قاعدة البيانات</td>
               </tr>
             </tbody>
           </table>
@@ -867,22 +752,22 @@
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-[#1E1E24] border border-[#33333E] rounded-xl p-3 sm:p-4 shadow-sm">
           <div class="text-xs text-gray-400 mb-1" data-key="invKpiValTitle">تقييم المخزون الحالي</div>
-          <div class="text-lg sm:text-2xl font-bold text-[#C5A059] font-mono" id="kpiStockValuation">₪ 292,750.00</div>
+          <div class="text-lg sm:text-2xl font-bold text-[#C5A059] font-mono" id="kpiStockValuation">₪ 0.00</div>
           <div class="text-[11px] text-gray-500 mt-2" data-key="invKpiValSub">بالتكلفة المتوسطة المرجحة</div>
         </div>
         <div class="bg-[#1E1E24] border border-[#33333E] rounded-xl p-3 sm:p-4 shadow-sm">
           <div class="text-xs text-gray-400 mb-1" data-key="invKpiLowTitle">تنبيهات نقص المخزون</div>
-          <div class="text-lg sm:text-2xl font-bold text-red-400 font-mono" id="kpiLowStockCount">2 أصناف</div>
+          <div class="text-lg sm:text-2xl font-bold text-red-400 font-mono" id="kpiLowStockCount">0</div>
           <div class="text-[11px] text-gray-500 mt-2" data-key="invKpiLowSub">دون حد إعادة الطلب</div>
         </div>
         <div class="bg-[#1E1E24] border border-[#33333E] rounded-xl p-3 sm:p-4 shadow-sm">
           <div class="text-xs text-gray-400 mb-1" data-key="invKpiMetersTitle">إجمالي مساحات الرخام/البورسلان</div>
-          <div class="text-lg sm:text-2xl font-bold text-cyan-400 font-mono" id="kpiMarbleMeters">1,670.0 م²</div>
-          <div class="text-[11px] text-gray-500 mt-2" data-key="invKpiMetersSub">ما يعادل 1,159.7 كرتونة</div>
+          <div class="text-lg sm:text-2xl font-bold text-cyan-400 font-mono" id="kpiMarbleMeters">0.0 م²</div>
+          <div id="kpiMarbleMetersSub" class="text-[11px] text-gray-500 mt-2">0</div>
         </div>
         <div class="bg-[#1E1E24] border border-[#33333E] rounded-xl p-3 sm:p-4 shadow-sm">
           <div class="text-xs text-gray-400 mb-1" data-key="invKpiCountTitle">الأصناف المسجلة النشطة</div>
-          <div class="text-lg sm:text-2xl font-bold text-blue-400 font-mono" id="kpiActiveProducts">4 أصناف</div>
+          <div class="text-lg sm:text-2xl font-bold text-blue-400 font-mono" id="kpiActiveProducts">0</div>
           <div class="text-[11px] text-gray-500 mt-2" data-key="invKpiCountSub">في المستودع المركزي</div>
         </div>
       </div>
@@ -909,53 +794,8 @@
               </tr>
             </thead>
             <tbody id="inventoryTableBody" class="divide-y divide-[#33333E]">
-              <tr id="row-prod-001">
-                <td class="py-2.5 px-3">
-                  <div class="font-bold text-white">رخام كلكتا جولد إيطالي</div>
-                  <div class="text-[11px] text-gray-400 font-mono">MRB-CAL-001</div>
-                </td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-[#C5A059]/20 text-[#C5A059] font-medium">رخام طبيعي</span></td>
-                <td class="py-2.5 px-3 font-mono font-bold text-white stock-qty whitespace-nowrap">420.0 م²</td>
-                <td class="py-2.5 px-3 text-gray-300 packing-info font-mono whitespace-nowrap">291.7 كرتونة (1.44 م²/كرتونة)</td>
-                <td class="py-2.5 px-3 font-mono text-orange-400 font-semibold cost-val whitespace-nowrap">₪ 200.00</td>
-                <td class="py-2.5 px-3 font-mono text-green-400 font-semibold whitespace-nowrap">₪ 280.00</td>
-                <td class="py-2.5 px-3 status-cell whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-semibold flex items-center gap-1 w-max" data-key="stockLowBadge">⚠️ تنبيه نقص</span></td>
-              </tr>
-              <tr id="row-prod-002">
-                <td class="py-2.5 px-3">
-                  <div class="font-bold text-white">بورسلان إسباني 60x120 سوبر وايت</div>
-                  <div class="text-[11px] text-gray-400 font-mono">CER-ESP-002</div>
-                </td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-medium">سيراميك وبورسلان</span></td>
-                <td class="py-2.5 px-3 font-mono font-bold text-white stock-qty whitespace-nowrap">1,250.0 م²</td>
-                <td class="py-2.5 px-3 text-gray-300 packing-info font-mono whitespace-nowrap">868.1 كرتونة (1.44 م²/كرتونة)</td>
-                <td class="py-2.5 px-3 font-mono text-orange-400 font-semibold cost-val whitespace-nowrap">₪ 95.00</td>
-                <td class="py-2.5 px-3 font-mono text-green-400 font-semibold whitespace-nowrap">₪ 145.00</td>
-                <td class="py-2.5 px-3 status-cell whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-green-500/20 text-green-300 font-semibold flex items-center gap-1 w-max" data-key="stockOkBadge">✓ وافر</span></td>
-              </tr>
-              <tr id="row-prod-003">
-                <td class="py-2.5 px-3">
-                  <div class="font-bold text-white">كرسي حمام معلق سمارت أسود مطفي</div>
-                  <div class="text-[11px] text-gray-400 font-mono">SAN-TOI-003</div>
-                </td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-medium">أدوات صحية</span></td>
-                <td class="py-2.5 px-3 font-mono font-bold text-white stock-qty whitespace-nowrap">35.0 حبة</td>
-                <td class="py-2.5 px-3 text-gray-500 font-mono">-</td>
-                <td class="py-2.5 px-3 font-mono text-orange-400 font-semibold cost-val whitespace-nowrap">₪ 1,200.00</td>
-                <td class="py-2.5 px-3 font-mono text-green-400 font-semibold whitespace-nowrap">₪ 1,850.00</td>
-                <td class="py-2.5 px-3 status-cell whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-semibold flex items-center gap-1 w-max" data-key="stockLowBadge">⚠️ تنبيه نقص</span></td>
-              </tr>
-              <tr id="row-prod-004">
-                <td class="py-2.5 px-3">
-                  <div class="font-bold text-white">خلاط مغسلة نحاسي ذهبي فاخر</div>
-                  <div class="text-[11px] text-gray-400 font-mono">SAN-TAP-004</div>
-                </td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-medium">أدوات صحية</span></td>
-                <td class="py-2.5 px-3 font-mono font-bold text-white stock-qty whitespace-nowrap">50.0 حبة</td>
-                <td class="py-2.5 px-3 text-gray-500 font-mono">-</td>
-                <td class="py-2.5 px-3 font-mono text-orange-400 font-semibold cost-val whitespace-nowrap">₪ 280.00</td>
-                <td class="py-2.5 px-3 font-mono text-green-400 font-semibold whitespace-nowrap">₪ 480.00</td>
-                <td class="py-2.5 px-3 status-cell whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-green-500/20 text-green-300 font-semibold flex items-center gap-1 w-max" data-key="stockOkBadge">✓ وافر</span></td>
+              <tr>
+                <td colspan="7" class="py-6 text-center text-gray-500" data-key="noProductsRecorded">لا توجد أصناف مسجلة في قاعدة البيانات</td>
               </tr>
             </tbody>
           </table>
@@ -986,32 +826,7 @@
             </thead>
             <tbody id="recentPurchasesBody" class="divide-y divide-[#33333E]">
               <tr>
-                <td class="py-2.5 px-3 font-mono text-gray-400 whitespace-nowrap">12/11/2026</td>
-                <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold whitespace-nowrap">PUR-2026-00099</td>
-                <td class="py-2.5 px-3 text-white">سيراميك ومستوردات المتوسط ش.م.م</td>
-                <td class="py-2.5 px-3 font-mono text-gray-300 whitespace-nowrap">TX-2026-4401</td>
-                <td class="py-2.5 px-3 text-gray-300">20 حبة كرسي حمام معلق</td>
-                <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold whitespace-nowrap">₪ 26,910.00</td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-green-500/20 text-green-300 font-semibold" data-key="paidFullBadge">مسددة بالكامل</span></td>
-                <td class="py-2.5 px-3">
-                  <button onclick="previewPurchasePdf('PUR-2026-00099', 'سيراميك ومستوردات المتوسط', '₪ 26,910.00')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center gap-1 font-semibold">
-                    <span>📄</span> PDF
-                  </button>
-                </td>
-              </tr>
-              <tr>
-                <td class="py-2.5 px-3 font-mono text-gray-400 whitespace-nowrap">08/11/2026</td>
-                <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold whitespace-nowrap">PUR-2026-00098</td>
-                <td class="py-2.5 px-3 text-white">محاجر القدس وشركة الرخام</td>
-                <td class="py-2.5 px-3 font-mono text-gray-300 whitespace-nowrap">INV-SUP-8821</td>
-                <td class="py-2.5 px-3 text-gray-300">150 م² رخام كلكتا جولد إيطالي</td>
-                <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold whitespace-nowrap">₪ 34,222.50</td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-semibold" data-key="payOnAccountBadge">ذمة على الحساب</span></td>
-                <td class="py-2.5 px-3">
-                  <button onclick="previewPurchasePdf('PUR-2026-00098', 'محاجر القدس وشركة الرخام', '₪ 34,222.50')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center gap-1 font-semibold">
-                    <span>📄</span> PDF
-                  </button>
-                </td>
+                <td colspan="8" class="py-6 text-center text-gray-500" data-key="noPurchasesRecorded">لا توجد فواتير مشتريات مسجلة في قاعدة البيانات</td>
               </tr>
             </tbody>
           </table>
@@ -1027,7 +842,7 @@
             <h2 class="text-base font-bold text-white flex items-center gap-2">
               <span>📑</span> <span data-key="statementTitle">كشف حساب ذمم الزبون</span>
             </h2>
-            <p class="text-xs text-gray-400">شركة البراق للمقاولات العامة - ح.ف 515892104</p>
+            <p id="stmtCustomerSubtitle" class="text-xs text-gray-400">—</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button onclick="openAddContactModal()" class="w-full sm:w-auto justify-center px-3 py-2 rounded-xl text-xs font-bold border border-[#C5A059] text-[#C5A059] hover:bg-[#C5A059]/10 transition flex items-center gap-1.5">
@@ -1046,19 +861,19 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="bg-[#25252D] p-2.5 sm:p-3 rounded-xl border border-[#33333E]">
             <div class="text-gray-400" data-key="stmtOpeningBal">الرصيد الافتتاحي</div>
-            <div class="text-sm sm:text-base font-bold text-gray-300 mt-1">₪ 0.00</div>
+            <div id="stmtOpeningBal" class="text-sm sm:text-base font-bold text-gray-300 mt-1 font-mono">₪ 0.00</div>
           </div>
           <div class="bg-[#25252D] p-2.5 sm:p-3 rounded-xl border border-[#33333E]">
             <div class="text-gray-400" data-key="stmtTotalDebit">مجموع الفواتير (مدين +)</div>
-            <div class="text-sm sm:text-base font-bold text-orange-400 mt-1 font-mono">₪ 48,200.00</div>
+            <div id="stmtTotalDebit" class="text-sm sm:text-base font-bold text-orange-400 mt-1 font-mono">₪ 0.00</div>
           </div>
           <div class="bg-[#25252D] p-2.5 sm:p-3 rounded-xl border border-[#33333E]">
             <div class="text-gray-400" data-key="stmtTotalCredit">مجموع المقبوضات (دائن -)</div>
-            <div class="text-sm sm:text-base font-bold text-green-400 mt-1 font-mono">₪ 10,000.00</div>
+            <div id="stmtTotalCredit" class="text-sm sm:text-base font-bold text-green-400 mt-1 font-mono">₪ 0.00</div>
           </div>
           <div class="bg-[#25252D] p-2.5 sm:p-3 rounded-xl border border-[#C5A059]/40 bg-[#C5A059]/5">
             <div class="text-[#C5A059] font-semibold" data-key="stmtClosingBal">الرصيد المستحق النهائي</div>
-            <div class="text-sm sm:text-base font-bold text-[#C5A059] mt-1 font-mono">₪ 38,200.00</div>
+            <div id="stmtClosingBal" class="text-sm sm:text-base font-bold text-[#C5A059] mt-1 font-mono">₪ 0.00</div>
           </div>
         </div>
 
@@ -1077,65 +892,9 @@
                 <th class="py-2.5 px-3 text-center" data-key="colActions">الإجراءات</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-[#33333E]">
+            <tbody id="statementTableBody" class="divide-y divide-[#33333E]">
               <tr>
-                <td class="py-2.5 px-3 font-mono text-gray-400 whitespace-nowrap">01/10/2026</td>
-                <td class="py-2.5 px-3 font-mono text-[#C5A059] whitespace-nowrap">INV-2026-00412</td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300" data-key="typeTaxInv">فاتورة ضريبية</span></td>
-                <td class="py-2.5 px-3">فاتورة مبيعات رخام كلكتا إيطالي 80 م²</td>
-                <td class="py-2.5 px-3 font-mono text-orange-400 font-semibold whitespace-nowrap">₪ 25,000.00</td>
-                <td class="py-2.5 px-3 font-mono text-gray-500">-</td>
-                <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">₪ 25,000.00</td>
-                <td class="py-2.5 px-3 text-center">
-                  <button onclick="previewInvoicePdf('INV-2026-00412')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center justify-center gap-1 font-semibold text-[11px] mx-auto">
-                    <span>📄</span> <span data-key="btnPreview">معاينة</span>
-                  </button>
-                </td>
-              </tr>
-              <tr id="row-RCP-2026-00108">
-                <td class="py-2.5 px-3 font-mono text-gray-400 whitespace-nowrap">15/10/2026</td>
-                <td class="py-2.5 px-3 font-mono text-[#C5A059] whitespace-nowrap">RCP-2026-00108</td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-green-500/20 text-green-300" data-key="typeReceipt">سند قبض</span></td>
-                <td class="py-2.5 px-3">دفعة نقدية مسددة في المعرض</td>
-                <td class="py-2.5 px-3 font-mono text-gray-500">-</td>
-                <td class="py-2.5 px-3 font-mono text-green-400 font-semibold whitespace-nowrap">₪ 10,000.00</td>
-                <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">₪ 15,000.00</td>
-                <td class="py-2.5 px-3">
-                  <div class="flex items-center justify-center gap-1.5">
-                    <button onclick="previewReceiptPdf('RCP-2026-00108')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center gap-1 font-semibold text-[11px]">
-                      <span>📄</span> <span data-key="btnPreview">معاينة</span>
-                    </button>
-                    <button onclick="openEditReceiptModal('RCP-2026-00108')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-blue-400 border border-blue-500/40 flex items-center gap-1 font-semibold text-[11px]">
-                      <span>✏️</span> <span data-key="btnEdit">تعديل</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <td class="py-2.5 px-3 font-mono text-gray-400 whitespace-nowrap">05/11/2026</td>
-                <td class="py-2.5 px-3 font-mono text-[#C5A059] whitespace-nowrap">INV-2026-00495</td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300" data-key="typeTaxInv">فاتورة ضريبية</span></td>
-                <td class="py-2.5 px-3">فاتورة سيراميك إسباني وأطقم حمامات</td>
-                <td class="py-2.5 px-3 font-mono text-orange-400 font-semibold whitespace-nowrap">₪ 13,700.00</td>
-                <td class="py-2.5 px-3 font-mono text-gray-500">-</td>
-                <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">₪ 28,700.00</td>
-                <td class="py-2.5 px-3 text-center">
-                  <button onclick="previewInvoicePdf('INV-2026-00495')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center justify-center gap-1 font-semibold text-[11px] mx-auto">
-                    <span>📄</span> <span data-key="btnPreview">معاينة</span>
-                  </button>
-                </td>
-              </tr>
-              <tr class="bg-red-500/5">
-                <td class="py-2.5 px-3 font-mono text-gray-400 whitespace-nowrap">10/11/2026</td>
-                <td class="py-2.5 px-3 font-mono text-red-400 whitespace-nowrap">CHK-22019</td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300" data-key="typeBouncedCheck">شيك راجع</span></td>
-                <td class="py-2.5 px-3 text-red-300 font-medium">شيك راجع لعدم كفاية الرصيد - إعادة تقييد الذمة</td>
-                <td class="py-2.5 px-3 font-mono text-red-400 font-semibold whitespace-nowrap">₪ 9,500.00</td>
-                <td class="py-2.5 px-3 font-mono text-gray-500">-</td>
-                <td class="py-2.5 px-3 font-mono font-bold text-[#C5A059] whitespace-nowrap">₪ 38,200.00</td>
-                <td class="py-2.5 px-3 text-center">
-                  <span class="text-gray-500 font-mono text-[10px]">-</span>
-                </td>
+                <td colspan="8" class="py-6 text-center text-gray-500" data-key="noLedgerRecorded">لا توجد حركات مالية مسجلة في قاعدة البيانات</td>
               </tr>
             </tbody>
           </table>
@@ -1162,53 +921,7 @@
         </div>
 
         <div class="space-y-3" id="checksList">
-          <!-- Check 1 -->
-          <div onclick="openCheckActionModal('10492')" class="bg-[#25252D] hover:border-[#C5A059] cursor-pointer transition border border-[#33333E] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-bold text-white text-sm">شيك #10492</span>
-                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">PENDING (قيد الانتظار)</span>
-              </div>
-              <p class="text-gray-400 mt-1">בנק הפועלים (12) | فرع: 680 | حساب: 445910 | الساحب: شركة البراق</p>
-              <p class="text-gray-500 mt-0.5">استحقاق: 25/11/2026</p>
-            </div>
-            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-4 w-full sm:w-auto">
-              <span class="font-mono text-base font-bold text-[#C5A059]">₪ 12,500.00</span>
-              <button onclick="event.stopPropagation(); openCheckActionModal('10492')" data-key="btnCheckAction" class="px-3 py-1.5 rounded-lg bg-[#C5A059]/20 text-[#C5A059] border border-[#C5A059]/50 hover:bg-[#C5A059] hover:text-black font-medium transition">إجراء ومقاصة ➔</button>
-            </div>
-          </div>
-
-          <!-- Check 2 -->
-          <div class="bg-[#25252D] border border-[#33333E] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-bold text-white text-sm">شيك #30811</span>
-                <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-semibold">DEPOSITED (مودع برسم التحصيل)</span>
-              </div>
-              <p class="text-gray-400 mt-1">בנק לאומי (10) | فرع: 800 | حساب: 112849 | الساحب: مكتب القدس</p>
-              <p class="text-gray-500 mt-0.5">استحقاق: 15/11/2026</p>
-            </div>
-            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-4 w-full sm:w-auto">
-              <span class="font-mono text-base font-bold text-[#C5A059]">₪ 8,400.00</span>
-              <button onclick="showToast('✓ تم صرف الشيك بنجاح وتقييده في حساب البنك (CLEARED)')" data-key="btnClearCheck" class="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white font-medium">صرف / مقاصة</button>
-            </div>
-          </div>
-
-          <!-- Check 3 -->
-          <div class="bg-[#25252D] border border-red-500/30 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-bold text-white text-sm">شيك #22019</span>
-                <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-semibold">BOUNCED (راجع بدون رصيد)</span>
-              </div>
-              <p class="text-gray-400 mt-1">מזרחי טפחות (20) | فرع: 412 | حساب: 990312 | الساحب: شركة البراق</p>
-              <p class="text-red-400 mt-0.5">تمت إعادة الرصيد إلى ذمة الزبون تلقائياً</p>
-            </div>
-            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-4 w-full sm:w-auto">
-              <span class="font-mono text-base font-bold text-red-400">₪ 9,500.00</span>
-              <span class="text-gray-500 font-mono text-[11px]" data-key="checkProtectedLabel">مكتمل الحماية</span>
-            </div>
-          </div>
+          <div class="bg-[#25252D] border border-[#33333E] rounded-xl p-6 text-center text-gray-500 text-xs" data-key="noChecksRecorded">لا توجد شيكات مسجلة في قاعدة البيانات</div>
         </div>
       </div>
     </section>
@@ -1256,15 +969,15 @@
               <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span>
               <span data-key="fleetKpiTrucks">الشاحنات الفعالة</span>
             </div>
-            <div id="fleetActiveTrucksKpi" class="text-base sm:text-xl font-bold font-mono text-white">2 / 3</div>
-            <div class="text-[10px] text-gray-500" data-key="fleetKpiTrucksSub">1 شاحنة في الصيانة الدورية</div>
+            <div id="fleetActiveTrucksKpi" class="text-base sm:text-xl font-bold font-mono text-white">0 / 0</div>
+            <div id="fleetActiveTrucksSub" class="text-[10px] text-gray-500">0</div>
           </div>
           <div class="bg-[#1E1E24] border border-[#33333E] rounded-2xl p-3 sm:p-4 space-y-1">
             <div class="text-gray-400 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-blue-500 inline-block shrink-0"></span>
               <span data-key="fleetKpiKm">إجمالي كم الأسطول</span>
             </div>
-            <div id="fleetTotalKmKpi" class="text-base sm:text-xl font-bold font-mono text-white">425,000 كم</div>
+            <div id="fleetTotalKmKpi" class="text-base sm:text-xl font-bold font-mono text-white">0 كم</div>
             <div class="text-[10px] text-gray-500" data-key="fleetKpiKmSub">تحديث تراكمي مباشر مع كل تسليم</div>
           </div>
           <div class="bg-[#1E1E24] border border-[#33333E] rounded-2xl p-3 sm:p-4 space-y-1">
@@ -1272,15 +985,15 @@
               <span class="w-2 h-2 rounded-full bg-orange-400 inline-block shrink-0"></span>
               <span data-key="fleetKpiActive">إرساليات قيد التنفيذ</span>
             </div>
-            <div id="fleetActiveDispatchesKpi" class="text-base sm:text-xl font-bold font-mono text-orange-400">2</div>
-            <div class="text-[10px] text-gray-500" data-key="fleetKpiActiveSub">1 بانتظار التحميل + 1 في الطريق</div>
+            <div id="fleetActiveDispatchesKpi" class="text-base sm:text-xl font-bold font-mono text-orange-400">0</div>
+            <div id="fleetActiveDispatchesSub" class="text-[10px] text-gray-500">0</div>
           </div>
           <div class="bg-[#1E1E24] border border-[#33333E] rounded-2xl p-3 sm:p-4 space-y-1">
             <div class="text-gray-400 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-[#C5A059] inline-block shrink-0"></span>
               <span data-key="fleetKpiCost">متوسط تكلفة التشغيل/كم</span>
             </div>
-            <div class="text-base sm:text-xl font-bold font-mono text-[#C5A059]">₪ 4.85 / km</div>
+            <div id="fleetAvgCostKmKpi" class="text-base sm:text-xl font-bold font-mono text-[#C5A059]">₪ 0.00 / km</div>
             <div class="text-[10px] text-gray-500" data-key="fleetKpiCostSub">شامل المحروقات والصيانة والتأمين</div>
           </div>
         </div>
@@ -1314,72 +1027,8 @@
             <span>🚛</span> <span data-key="fleetDirectoryTitle">دليل مركبات وشاحنات الأسطول</span>
           </h3>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <!-- Truck 1 -->
-            <div class="bg-[#25252D] border border-[#33333E] rounded-xl p-4 space-y-3">
-              <div class="flex flex-wrap justify-between items-start gap-2">
-                <div>
-                  <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 mb-1" data-key="truckActiveBadge">فعالة</span>
-                  <h4 class="font-bold text-white text-sm">مرسيدس أكتروس 3340</h4>
-                  <p class="text-gray-400">72-491-88 | محمود عيسى</p>
-                </div>
-                <span class="text-sm font-mono font-bold text-[#C5A059] shrink-0">₪ 4.60/km</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 text-center bg-[#1E1E24] p-2 rounded-lg border border-[#33333E]">
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="currentOdoLabel">العداد الحالي</div>
-                  <div id="truckOdo-veh-01" class="font-bold text-white font-mono">142,800 km</div>
-                </div>
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="modelYearLabel">سنة الصنع</div>
-                  <div class="font-bold text-white font-mono">2021 (30T)</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Truck 2 -->
-            <div class="bg-[#25252D] border border-[#33333E] rounded-xl p-4 space-y-3">
-              <div class="flex flex-wrap justify-between items-start gap-2">
-                <div>
-                  <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 mb-1" data-key="truckActiveBadge">فعالة</span>
-                  <h4 class="font-bold text-white text-sm">فولفو FH16</h4>
-                  <p class="text-gray-400">88-301-22 | خليل سميح</p>
-                </div>
-                <span class="text-sm font-mono font-bold text-[#C5A059] shrink-0">₪ 5.10/km</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 text-center bg-[#1E1E24] p-2 rounded-lg border border-[#33333E]">
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="currentOdoLabel">العداد الحالي</div>
-                  <div id="truckOdo-veh-02" class="font-bold text-white font-mono">98,200 km</div>
-                </div>
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="modelYearLabel">سنة الصنع</div>
-                  <div class="font-bold text-white font-mono">2023</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Truck 3 -->
-            <div class="bg-[#25252D] border border-[#33333E] rounded-xl p-4 space-y-3">
-              <div class="flex flex-wrap justify-between items-start gap-2">
-                <div>
-                  <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-orange-500/10 text-orange-400 border border-orange-500/30 mb-1" data-key="truckMaintBadge">صيانة</span>
-                  <h4 class="font-bold text-white text-sm">إيسوزو ريفارد 7.5 طن</h4>
-                  <p class="text-gray-400">55-123-90</p>
-                </div>
-                <span class="text-sm font-mono font-bold text-gray-500 shrink-0">₪ 3.90/km</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 text-center bg-[#1E1E24] p-2 rounded-lg border border-[#33333E]">
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="currentOdoLabel">العداد الحالي</div>
-                  <div class="font-bold text-white font-mono">184,000 km</div>
-                </div>
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="colStatus">الحالة</div>
-                  <div class="font-bold text-orange-400" data-key="truckGarageLabel">كراج مركزي</div>
-                </div>
-              </div>
-            </div>
+          <div id="fleetDirectoryContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="col-span-full bg-[#25252D] border border-[#33333E] rounded-xl p-6 text-center text-gray-500" data-key="noVehiclesRecorded">لا توجد شاحنات مسجلة في قاعدة البيانات</div>
           </div>
         </div>
       </div>
@@ -1407,23 +1056,23 @@
               <span class="w-2 h-2 rounded-full bg-[#C5A059] inline-block shrink-0"></span>
               <span data-key="expKpiTotal">إجمالي مصاريف الأسطول</span>
             </div>
-            <div id="expenseTotalFleetKpi" class="text-base sm:text-xl font-bold font-mono text-[#C5A059]">₪ 7,300.00</div>
-            <div id="expenseCountKpiSub" class="text-[10px] text-gray-500">4 سندات صرف مقيدة</div>
+            <div id="expenseTotalFleetKpi" class="text-base sm:text-xl font-bold font-mono text-[#C5A059]">₪ 0.00</div>
+            <div id="expenseCountKpiSub" class="text-[10px] text-gray-500">0</div>
           </div>
           <div class="bg-[#1E1E24] border border-[#33333E] rounded-2xl p-3 sm:p-4 space-y-1">
             <div class="text-gray-400 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-orange-400 inline-block shrink-0"></span>
               <span data-key="expKpiFuel">مصاريف الوقود والديزل</span>
             </div>
-            <div id="expenseFuelKpi" class="text-base sm:text-xl font-bold font-mono text-orange-400">₪ 850.00</div>
-            <div class="text-[10px] text-gray-500" data-key="expKpiFuelSub">11.6% من إجمالي المصاريف</div>
+            <div id="expenseFuelKpi" class="text-base sm:text-xl font-bold font-mono text-orange-400">₪ 0.00</div>
+            <div id="expenseFuelPctSub" class="text-[10px] text-gray-500">0%</div>
           </div>
           <div class="bg-[#1E1E24] border border-[#33333E] rounded-2xl p-3 sm:p-4 space-y-1">
             <div class="text-gray-400 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-blue-500 inline-block shrink-0"></span>
               <span data-key="expKpiMaint">صيانة دورية وإطارات</span>
             </div>
-            <div id="expenseMaintenanceKpi" class="text-base sm:text-xl font-bold font-mono text-blue-400">₪ 6,000.00</div>
+            <div id="expenseMaintenanceKpi" class="text-base sm:text-xl font-bold font-mono text-blue-400">₪ 0.00</div>
             <div class="text-[10px] text-gray-500" data-key="expKpiMaintSub">صيانة هيدروليك + إطارات</div>
           </div>
           <div class="bg-[#1E1E24] border border-[#33333E] rounded-2xl p-3 sm:p-4 space-y-1">
@@ -1431,8 +1080,8 @@
               <span class="w-2 h-2 rounded-full bg-teal-400 inline-block shrink-0"></span>
               <span data-key="expKpiCostKm">متوسط تكلفة الكيلومتر</span>
             </div>
-            <div id="expenseCostPerKmKpi" class="text-base sm:text-xl font-bold font-mono text-teal-400">₪ 0.017 / km</div>
-            <div class="text-[10px] text-gray-500" data-key="expKpiCostKmSub">محسوبة على 425,000 كم أسطول</div>
+            <div id="expenseCostPerKmKpi" class="text-base sm:text-xl font-bold font-mono text-teal-400">₪ 0.000 / km</div>
+            <div id="expenseCostPerKmSub" class="text-[10px] text-gray-500">0</div>
           </div>
         </div>
 
@@ -1447,89 +1096,7 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs" id="vehicleMetricsContainer">
-            <!-- Mercedes Actros -->
-            <div class="bg-[#25252D] border border-[#33333E] rounded-xl p-4 space-y-3">
-              <div class="flex flex-wrap justify-between items-start gap-2">
-                <div>
-                  <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 mb-1">مرسيدس أكتروس 3340</span>
-                  <p class="text-gray-400">72-491-88 | محمود عيسى</p>
-                </div>
-                <div class="text-end shrink-0">
-                  <div class="text-teal-400 font-bold font-mono text-sm" id="vehMetricCost-veh-01">₪ 0.031 / km</div>
-                  <div class="text-[10px] text-gray-500" data-key="costPerKmLabel">تكلفة الكيلومتر</div>
-                </div>
-              </div>
-              <div class="bg-[#1E1E24] p-2.5 rounded-lg border border-[#33333E] grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 text-center text-[11px]">
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="currentDistLabel">المسافة الحالية</div>
-                  <div class="font-bold text-white font-mono" id="vehMetricOdo-veh-01">142,800 km</div>
-                </div>
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="fuelRecordedLabel">وقود مسجل</div>
-                  <div class="font-bold text-orange-400 font-mono" id="vehMetricFuel-veh-01">₪ 850.00</div>
-                </div>
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="tiresMaintLabel">إطارات وصيانة</div>
-                  <div class="font-bold text-blue-400 font-mono" id="vehMetricMaint-veh-01">₪ 3,600.00</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Volvo FH16 -->
-            <div class="bg-[#25252D] border border-[#33333E] rounded-xl p-4 space-y-3">
-              <div class="flex flex-wrap justify-between items-start gap-2">
-                <div>
-                  <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 mb-1">فولفو FH16</span>
-                  <p class="text-gray-400">88-301-22 | خليل سميح</p>
-                </div>
-                <div class="text-end shrink-0">
-                  <div class="text-teal-400 font-bold font-mono text-sm" id="vehMetricCost-veh-02">₪ 0.029 / km</div>
-                  <div class="text-[10px] text-gray-500" data-key="costPerKmLabel">تكلفة الكيلومتر</div>
-                </div>
-              </div>
-              <div class="bg-[#1E1E24] p-2.5 rounded-lg border border-[#33333E] grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 text-center text-[11px]">
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="currentDistLabel">المسافة الحالية</div>
-                  <div class="font-bold text-white font-mono" id="vehMetricOdo-veh-02">98,200 km</div>
-                </div>
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="hydMaintLabel">صيانة</div>
-                  <div class="font-bold text-blue-400 font-mono" id="vehMetricMaint-veh-02">₪ 2,400.00</div>
-                </div>
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="driverAlwLabel">بدل سفر</div>
-                  <div class="font-bold text-emerald-400 font-mono" id="vehMetricAlw-veh-02">₪ 450.00</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Isuzu Rivard -->
-            <div class="bg-[#25252D] border border-[#33333E] rounded-xl p-4 space-y-3">
-              <div class="flex flex-wrap justify-between items-start gap-2">
-                <div>
-                  <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-orange-500/10 text-orange-400 border border-orange-500/30 mb-1">إيسوزو ريفارد 7.5 طن</span>
-                  <p class="text-gray-400">55-123-90</p>
-                </div>
-                <div class="text-end shrink-0">
-                  <div class="text-gray-400 font-bold font-mono text-sm">₪ 0.00 / km</div>
-                  <div class="text-[10px] text-gray-500" data-key="inMaintLabel">قيد الصيانة</div>
-                </div>
-              </div>
-              <div class="bg-[#1E1E24] p-2.5 rounded-lg border border-[#33333E] grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 text-center text-[11px]">
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="currentDistLabel">المسافة الحالية</div>
-                  <div class="font-bold text-white font-mono">184,000 km</div>
-                </div>
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="recordedExpLabel">مصاريف مسجلة</div>
-                  <div class="font-bold text-gray-400 font-mono">₪ 0.00</div>
-                </div>
-                <div>
-                  <div class="text-gray-500 text-[10px]" data-key="colStatus">الحالة</div>
-                  <div class="font-bold text-orange-400" data-key="truckGarageLabel">كراج مركزي</div>
-                </div>
-              </div>
-            </div>
+            <div class="col-span-full bg-[#25252D] border border-[#33333E] rounded-xl p-6 text-center text-gray-500" data-key="noVehiclesRecorded">لا توجد شاحنات مسجلة في قاعدة البيانات</div>
           </div>
         </div>
 
@@ -2039,6 +1606,14 @@
         mobNavMore: 'المزيد',
         mobMoreTitle: 'أقسام أخرى',
         logoutSuccessToast: 'تم تسجيل الخروج بنجاح',
+        noAlertsNow: 'لا توجد تنبيهات حالياً',
+        selectDefaultOpt: '— اختر —',
+        noSalesRecorded: 'لا توجد فواتير مبيعات مسجلة في قاعدة البيانات',
+        noProductsRecorded: 'لا توجد أصناف مسجلة في قاعدة البيانات',
+        noPurchasesRecorded: 'لا توجد فواتير مشتريات مسجلة في قاعدة البيانات',
+        noLedgerRecorded: 'لا توجد حركات مالية مسجلة في قاعدة البيانات',
+        noChecksRecorded: 'لا توجد شيكات مسجلة في قاعدة البيانات',
+        noVehiclesRecorded: 'لا توجد شاحنات مسجلة في قاعدة البيانات',
         superAdminPreviewMsg: '⚠️ معاينة المسؤول: هذه الصفحة معطلة حالياً للمستخدمين العاديين (أو وضع الصيانة مفعل).',
         managePermissionsBtn: 'إدارة الصلاحيات',
         lockedPageDefaultTitle: 'الصفحة غير متاحة حالياً',
@@ -2260,6 +1835,14 @@
         mobNavMore: 'עוד',
         mobMoreTitle: 'עוד מחלקות',
         logoutSuccessToast: 'התנתקת בהצלחה',
+        noAlertsNow: 'אין התראות כרגע',
+        selectDefaultOpt: '— בחר —',
+        noSalesRecorded: 'אין חשבוניות מכירה רשומות במסד הנתונים',
+        noProductsRecorded: 'אין מוצרים רשומים במסד הנתונים',
+        noPurchasesRecorded: 'אין חשבוניות רכש רשומות במסד הנתונים',
+        noLedgerRecorded: 'אין תנועות כספיות רשומות במסד הנתונים',
+        noChecksRecorded: 'אין שיקים רשומים במסד הנתונים',
+        noVehiclesRecorded: 'אין משאיות רשומות במסד הנתונים',
         superAdminPreviewMsg: '⚠️ תצוגת מנהל על: דף זה מושבת כעת למשתמשים רגילים (או שמצב תחזוקה פעיל).',
         managePermissionsBtn: 'ניהול הרשאות',
         lockedPageDefaultTitle: 'הדף אינו זמין כעת',
@@ -2481,6 +2064,14 @@
         mobNavMore: 'More',
         mobMoreTitle: 'More Sections',
         logoutSuccessToast: 'Signed out successfully',
+        noAlertsNow: 'No alerts at this time',
+        selectDefaultOpt: '— Select —',
+        noSalesRecorded: 'No sales invoices recorded in database',
+        noProductsRecorded: 'No products recorded in database',
+        noPurchasesRecorded: 'No purchase invoices recorded in database',
+        noLedgerRecorded: 'No ledger transactions recorded in database',
+        noChecksRecorded: 'No checks recorded in database',
+        noVehiclesRecorded: 'No vehicles recorded in database',
         superAdminPreviewMsg: '⚠️ Super Admin Preview: This page is currently disabled for regular users (or Maintenance Mode is ON).',
         managePermissionsBtn: 'Manage Access',
         lockedPageDefaultTitle: 'Page Currently Unavailable',
@@ -2719,6 +2310,7 @@
       }
       if (typeof renderDispatches === 'function') renderDispatches();
       if (typeof renderExpenses === 'function') renderExpenses();
+      if (typeof refreshAllKpisFromDb === 'function') refreshAllKpisFromDb();
       if (window.currentUserProfile && typeof applyAccessControlToNav === 'function') {
         applyAccessControlToNav();
       }
@@ -3300,47 +2892,6 @@
 
     // --- SALES INVOICES CACHE & PREVIEW ---
     window.salesCache = new Map();
-    window.salesCache.set('INV-2026-00412', {
-      id: 'sale-00412',
-      invoiceNumber: 'INV-2026-00412',
-      date: '2026-10-01',
-      customerName: 'شركة البراق للمقاولات العامة',
-      customerTaxId: '515892104',
-      customerPhone: '052-1234567',
-      customerAddress: 'رام الله - حي الماصيون',
-      allocationNumber: 'ALLOC-9812-ISR',
-      items: [
-        { productName: 'رخام كلكتا جولد إيطالي / שיש קלקטה', qty: 80, unit: 'م²', unitPrice: 280, total: 22400 },
-        { productName: 'خلاط مغسلة جروهي ألماني كروم', qty: 4, unit: 'حبة', unitPrice: 480, total: 1920 }
-      ],
-      subtotal: 21367.52,
-      vat: 3632.48,
-      total: 25000.00,
-      payDebt: 25000.00,
-      payCash: 0,
-      payCheck: 0
-    });
-
-    window.salesCache.set('INV-2026-00495', {
-      id: 'sale-00495',
-      invoiceNumber: 'INV-2026-00495',
-      date: '2026-11-05',
-      customerName: 'شركة البراق للمقاولات العامة',
-      customerTaxId: '515892104',
-      customerPhone: '052-1234567',
-      customerAddress: 'رام الله - حي الماصيون',
-      allocationNumber: 'ALLOC-9850-ISR',
-      items: [
-        { productName: 'بورسلان إسباني 60x120 سوبر وايت', qty: 65, unit: 'م²', unitPrice: 145, total: 9425 },
-        { productName: 'كرسي معلق إسباني روشا', qty: 3, unit: 'حبة', unitPrice: 1150, total: 3450 }
-      ],
-      subtotal: 11709.40,
-      vat: 1990.60,
-      total: 13700.00,
-      payDebt: 13700.00,
-      payCash: 0,
-      payCheck: 0
-    });
 
     function getPdfI18n() {
       const lang = currentLang || 'ar';
@@ -3831,19 +3382,6 @@
 
     // Receipts Cache & Edit State
     window.receiptsCache = new Map();
-    window.receiptsCache.set('RCP-2026-00108', {
-      id: 'rcp-00108',
-      receiptNumber: 'RCP-2026-00108',
-      amount: 10000,
-      cash: 10000,
-      check: 0,
-      checkNumber: '',
-      bank: '',
-      customerId: 'cust-101',
-      customerName: 'شركة البراق للمقاولات العامة',
-      date: '15/10/2026',
-      notes: 'دفعة نقدية مسددة في المعرض'
-    });
     let editingReceipt = null;
 
     function openReceiptModal() {
@@ -4552,56 +4090,7 @@
     }
 
     // --- FLEET & DISPATCHES STATE & LOGIC ---
-    let dispatchesData = [
-      {
-        id: 'dsp-01',
-        dispatchNumber: 'DSP-2026-00001',
-        date: '2026-11-14',
-        invoiceNumber: 'INV-2026-00412',
-        customerName: 'شركة البراق للمقاولات العامة',
-        customerPhone: '052-1234567',
-        deliveryAddress: 'رام الله - حي الماصيون / רמאללה',
-        cargoDescription: '150 م² رخام كرارا إيطالي + 4 كراسي حمام معلق جروهي',
-        vehicleId: 'veh-01',
-        vehicleName: 'مرسيدس أكتروس 3340',
-        plateNumber: '72-491-88',
-        driverName: 'محمود عيسى',
-        status: 'dispatched',
-        notes: 'توصيل موقع البرج الطابق الأرضي'
-      },
-      {
-        id: 'dsp-02',
-        dispatchNumber: 'DSP-2026-00002',
-        date: '2026-11-14',
-        invoiceNumber: 'INV-2026-00389',
-        customerName: 'مكتب القدس للتصميم الداخلي',
-        customerPhone: '054-9988776',
-        deliveryAddress: 'القدس - شارع يافا 45 / ירושלים',
-        cargoDescription: '80 م² بورسلان إسباني + 2 خلاط مغسلة نحاسي فاخر',
-        vehicleId: 'veh-02',
-        vehicleName: 'فولفو FH16',
-        plateNumber: '88-301-22',
-        driverName: 'خليل سميح',
-        status: 'delivered',
-        notes: 'تم الاستلام والتوقيع بالكامل'
-      },
-      {
-        id: 'dsp-03',
-        dispatchNumber: 'DSP-2026-00003',
-        date: '2026-11-14',
-        invoiceNumber: 'INV-2026-00495',
-        customerName: 'شركة البراق للمقاولات العامة',
-        customerPhone: '052-1234567',
-        deliveryAddress: 'بيت لحم - المنطقة الصناعية / בית לחם',
-        cargoDescription: '25 طن حصمة وحجر بناء أبيض مقاس 30',
-        vehicleId: 'veh-01',
-        vehicleName: 'مرسيدس أكتروس 3340',
-        plateNumber: '72-491-88',
-        driverName: 'محمود عيسى',
-        status: 'pending',
-        notes: 'بانتظار اكتمال التحميل من الكسارة'
-      }
-    ];
+    let dispatchesData = [];
 
     let currentDispatchFilter = 'all';
     let completingDispatchId = null;
@@ -5054,68 +4543,7 @@
     let currentFleetSubTab = 'dispatches';
     let currentExpenseFilter = 'all';
 
-    let expensesData = [
-      {
-        id: 'exp-01',
-        expenseNumber: 'EXP-2026-00001',
-        date: '2026-11-10',
-        category: 'fuel',
-        amount: 850.0,
-        description: 'سولار شاحنة مرسيدس أكتروس - محطة النور',
-        vehicleId: 'veh-01',
-        vehicleName: 'مرسيدس أكتروس 3340',
-        plateNumber: '72-491-88',
-        driverName: 'محمود عيسى',
-        odometerReading: 142500,
-        paymentMethod: 'bankTransfer',
-        reference: 'INV-FUEL-9921'
-      },
-      {
-        id: 'exp-02',
-        expenseNumber: 'EXP-2026-00002',
-        date: '2026-11-12',
-        category: 'maintenance',
-        amount: 2400.0,
-        description: 'صيانة دورية وتغيير فلاتر هيدروليك - كراج النصر',
-        vehicleId: 'veh-02',
-        vehicleName: 'فولفو FH16',
-        plateNumber: '88-301-22',
-        driverName: 'خليل سميح',
-        odometerReading: 98200,
-        paymentMethod: 'check',
-        reference: 'CHK-8812'
-      },
-      {
-        id: 'exp-03',
-        expenseNumber: 'EXP-2026-00003',
-        date: '2026-11-14',
-        category: 'tires',
-        amount: 3600.0,
-        description: 'استبدال طقم كوشوك خلفي (4 إطارات ميشلان)',
-        vehicleId: 'veh-01',
-        vehicleName: 'مرسيدس أكتروس 3340',
-        plateNumber: '72-491-88',
-        driverName: 'محمود عيسى',
-        odometerReading: 142800,
-        paymentMethod: 'cash',
-        reference: 'RCP-5510'
-      },
-      {
-        id: 'exp-04',
-        expenseNumber: 'EXP-2026-00004',
-        date: '2026-11-15',
-        category: 'driverAllowance',
-        amount: 450.0,
-        description: 'بدل سفر وإكرامية نقل حجر بيت لحم',
-        vehicleId: 'veh-02',
-        vehicleName: 'فولفو FH16',
-        plateNumber: '88-301-22',
-        driverName: 'خليل سميح',
-        odometerReading: null,
-        paymentMethod: 'cash',
-        reference: 'ALW-102'
-      }
-    ];
+    let expensesData = [];
 
     const categoryLabels = {
       fuel: { ar: 'وقود / ديزل', he: 'דלק וסולר', en: 'Fuel / Diesel', color: 'bg-orange-500/10 text-orange-400 border border-orange-500/30', icon: '⛽' },
@@ -5167,61 +4595,84 @@
         return e.category === currentExpenseFilter;
       });
 
-      // Recalculate Live KPIs
-      const totalExpenses = expensesData.reduce((sum, e) => sum + e.amount, 0);
-      const totalFuel = expensesData.filter(e => e.category === 'fuel').reduce((sum, e) => sum + e.amount, 0);
-      const totalMaint = expensesData.filter(e => e.category === 'maintenance' || e.category === 'tires').reduce((sum, e) => sum + e.amount, 0);
-      const totalFleetKm = 425000;
-      const overallCostPerKm = totalExpenses / totalFleetKm;
+      // Recalculate Live KPIs from real DB vehicles & expenses
+      const totalExpenses = expensesData.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const totalFuel = expensesData.filter(e => e.category === 'fuel').reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const totalMaint = expensesData.filter(e => e.category === 'maintenance' || e.category === 'tires').reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const vehiclesArr = window.vehiclesCache ? Array.from(window.vehiclesCache.values()) : [];
+      const totalFleetKm = vehiclesArr.reduce((sum, v) => sum + (Number(v.odometerKm || v.currentOdometer || 0)), 0);
+      const overallCostPerKm = totalFleetKm > 0 ? (totalExpenses / totalFleetKm) : 0;
 
       const kpiTotalEl = document.getElementById('expenseTotalFleetKpi');
       if (kpiTotalEl) kpiTotalEl.textContent = '₪ ' + totalExpenses.toLocaleString('en-US', {minimumFractionDigits: 2});
 
       const kpiFuelEl = document.getElementById('expenseFuelKpi');
       if (kpiFuelEl) kpiFuelEl.textContent = '₪ ' + totalFuel.toLocaleString('en-US', {minimumFractionDigits: 2});
+      const kpiFuelPctEl = document.getElementById('expenseFuelPctSub');
+      if (kpiFuelPctEl) kpiFuelPctEl.textContent = (totalExpenses > 0 ? ((totalFuel / totalExpenses) * 100).toFixed(1) : '0') + '%';
 
       const kpiMaintEl = document.getElementById('expenseMaintenanceKpi');
       if (kpiMaintEl) kpiMaintEl.textContent = '₪ ' + totalMaint.toLocaleString('en-US', {minimumFractionDigits: 2});
 
       const lang = currentLang || 'ar';
       const expUi = {
-        ar: { kmUnit: 'كم', vouchersSuffix: 'سندات صرف مقيدة', empty: 'لا توجد سندات صرف مطابقة للتصفية المحددة', ref: 'مرجع:', noTruck: 'مصروف عام (بدون شاحنة)', driver: 'السائق:', odo: 'عداد:', btnPdf: 'معاينة سند صرف A4 PDF' },
-        he: { kmUnit: 'ק"מ', vouchersSuffix: 'שוברי הוצאה רשומים', empty: 'אין שוברי הוצאה תואמים לסינון שנבחר', ref: 'אסמכתא:', noTruck: 'הוצאה כללית (ללא משאית)', driver: 'נהג:', odo: 'ק"מ:', btnPdf: 'תצוגה מקדימה שובר הוצאה A4 PDF' },
-        en: { kmUnit: 'km', vouchersSuffix: 'recorded expense vouchers', empty: 'No expense vouchers match the selected filter', ref: 'Ref:', noTruck: 'General expense (no truck)', driver: 'Driver:', odo: 'Odo:', btnPdf: 'Preview Expense Voucher A4 PDF' }
+        ar: { kmUnit: 'كم', vouchersSuffix: 'سندات صرف مقيدة', empty: 'لا توجد سندات صرف مطابقة للتصفية المحددة', ref: 'مرجع:', noTruck: 'مصروف عام (بدون شاحنة)', driver: 'السائق:', odo: 'عداد:', btnPdf: 'معاينة سند صرف A4 PDF', distLbl: 'المسافة الحالية', fuelLbl: 'وقود مسجل', maintLbl: 'صيانة وإطارات', costKmLbl: 'تكلفة الكيلومتر', noVeh: 'لا توجد شاحنات مسجلة في قاعدة البيانات' },
+        he: { kmUnit: 'ק"מ', vouchersSuffix: 'שוברי הוצאה רשומים', empty: 'אין שוברי הוצאה תואמים לסינון שנבחר', ref: 'אסמכתא:', noTruck: 'הוצאה כללית (ללא משאית)', driver: 'נהג:', odo: 'ק"מ:', btnPdf: 'תצוגה מקדימה שובר הוצאה A4 PDF', distLbl: 'ק"מ נוכחי', fuelLbl: 'דלק רשום', maintLbl: 'טיפולים וצמיגים', costKmLbl: 'עלות לק"מ', noVeh: 'אין משאיות רשומות במסד הנתונים' },
+        en: { kmUnit: 'km', vouchersSuffix: 'recorded expense vouchers', empty: 'No expense vouchers match the selected filter', ref: 'Ref:', noTruck: 'General expense (no truck)', driver: 'Driver:', odo: 'Odo:', btnPdf: 'Preview Expense Voucher A4 PDF', distLbl: 'Odometer', fuelLbl: 'Fuel', maintLbl: 'Maint & Tires', costKmLbl: 'Cost / km', noVeh: 'No vehicles recorded in database' }
       }[lang] || {};
 
       const kpiCostEl = document.getElementById('expenseCostPerKmKpi');
       if (kpiCostEl) kpiCostEl.textContent = '₪ ' + overallCostPerKm.toFixed(3) + ' / ' + expUi.kmUnit;
+      const kpiCostSubEl = document.getElementById('expenseCostPerKmSub');
+      if (kpiCostSubEl) kpiCostSubEl.textContent = totalFleetKm.toLocaleString('en-US') + ' ' + expUi.kmUnit;
 
       const kpiSubEl = document.getElementById('expenseCountKpiSub');
       if (kpiSubEl) kpiSubEl.textContent = expensesData.length + ' ' + expUi.vouchersSuffix;
 
-      // Update per-vehicle cards
-      const veh01Exp = expensesData.filter(e => e.vehicleId === 'veh-01');
-      const veh01Total = veh01Exp.reduce((sum, e) => sum + e.amount, 0);
-      const veh01Fuel = veh01Exp.filter(e => e.category === 'fuel').reduce((sum, e) => sum + e.amount, 0);
-      const veh01Maint = veh01Exp.filter(e => e.category === 'maintenance' || e.category === 'tires').reduce((sum, e) => sum + e.amount, 0);
-      const veh01CostPerKm = 142800 > 0 ? (veh01Total / 142800) : 0;
-
-      const v01CostEl = document.getElementById('vehMetricCost-veh-01');
-      if (v01CostEl) v01CostEl.textContent = '₪ ' + veh01CostPerKm.toFixed(3) + ' / ' + expUi.kmUnit;
-      const v01FuelEl = document.getElementById('vehMetricFuel-veh-01');
-      if (v01FuelEl) v01FuelEl.textContent = '₪ ' + veh01Fuel.toLocaleString('en-US', {minimumFractionDigits: 2});
-      const v01MaintEl = document.getElementById('vehMetricMaint-veh-01');
-      if (v01MaintEl) v01MaintEl.textContent = '₪ ' + veh01Maint.toLocaleString('en-US', {minimumFractionDigits: 2});
-
-      const veh02Exp = expensesData.filter(e => e.vehicleId === 'veh-02');
-      const veh02Total = veh02Exp.reduce((sum, e) => sum + e.amount, 0);
-      const veh02Maint = veh02Exp.filter(e => e.category === 'maintenance' || e.category === 'tires').reduce((sum, e) => sum + e.amount, 0);
-      const veh02Alw = veh02Exp.filter(e => e.category === 'driverAllowance').reduce((sum, e) => sum + e.amount, 0);
-      const veh02CostPerKm = 98200 > 0 ? (veh02Total / 98200) : 0;
-
-      const v02CostEl = document.getElementById('vehMetricCost-veh-02');
-      if (v02CostEl) v02CostEl.textContent = '₪ ' + veh02CostPerKm.toFixed(3) + ' / ' + expUi.kmUnit;
-      const v02MaintEl = document.getElementById('vehMetricMaint-veh-02');
-      if (v02MaintEl) v02MaintEl.textContent = '₪ ' + veh02Maint.toLocaleString('en-US', {minimumFractionDigits: 2});
-      const v02AlwEl = document.getElementById('vehMetricAlw-veh-02');
-      if (v02AlwEl) v02AlwEl.textContent = '₪ ' + veh02Alw.toLocaleString('en-US', {minimumFractionDigits: 2});
+      // Render per-vehicle cards from real DB vehicles
+      const vehContainer = document.getElementById('vehicleMetricsContainer');
+      if (vehContainer) {
+        if (vehiclesArr.length === 0) {
+          vehContainer.innerHTML = `<div class="col-span-full bg-[#25252D] border border-[#33333E] rounded-xl p-6 text-center text-gray-500">${expUi.noVeh}</div>`;
+        } else {
+          vehContainer.innerHTML = vehiclesArr.map(v => {
+            const vExp = expensesData.filter(e => e.vehicleId === v.id);
+            const vTot = vExp.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            const vFuel = vExp.filter(e => e.category === 'fuel').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            const vMaint = vExp.filter(e => e.category === 'maintenance' || e.category === 'tires').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            const vKm = Number(v.odometerKm || v.currentOdometer || 0);
+            const vCostKm = vKm > 0 ? (vTot / vKm) : 0;
+            return `
+              <div class="bg-[#25252D] border border-[#33333E] rounded-xl p-4 space-y-3">
+                <div class="flex flex-wrap justify-between items-start gap-2">
+                  <div>
+                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 mb-1">${v.name || v.model || '-'}</span>
+                    <p class="text-gray-400">${v.plateNumber || ''}${v.driverName ? ' | ' + v.driverName : ''}</p>
+                  </div>
+                  <div class="text-end shrink-0">
+                    <div class="text-teal-400 font-bold font-mono text-sm">₪ ${vCostKm.toFixed(3)} / ${expUi.kmUnit}</div>
+                    <div class="text-[10px] text-gray-500">${expUi.costKmLbl}</div>
+                  </div>
+                </div>
+                <div class="bg-[#1E1E24] p-2.5 rounded-lg border border-[#33333E] grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 text-center text-[11px]">
+                  <div>
+                    <div class="text-gray-500 text-[10px]">${expUi.distLbl}</div>
+                    <div class="font-bold text-white font-mono">${vKm.toLocaleString('en-US')} ${expUi.kmUnit}</div>
+                  </div>
+                  <div>
+                    <div class="text-gray-500 text-[10px]">${expUi.fuelLbl}</div>
+                    <div class="font-bold text-orange-400 font-mono">₪ ${vFuel.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+                  </div>
+                  <div>
+                    <div class="text-gray-500 text-[10px]">${expUi.maintLbl}</div>
+                    <div class="font-bold text-blue-400 font-mono">₪ ${vMaint.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -5549,10 +5000,135 @@
     window.productsCache = new Map();
     window.contactsCache = new Map();
     window.checksCache = [];
+    window.vehiclesCache = new Map();
+    window.purchasesCache = [];
+
+    function refreshAllKpisFromDb() {
+      const lang = currentLang || 'ar';
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      // 1. Sales KPIs
+      const salesArr = Array.from(window.salesCache.values()).filter((v, i, a) => v && v.id && a.findIndex(x => x.id === v.id) === i);
+      const todaySales = salesArr.filter(s => (s.date || '').startsWith(todayStr));
+      const todayTotal = todaySales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+      const dSalesEl = document.getElementById('dashKpiTodaySales');
+      if (dSalesEl) dSalesEl.textContent = '₪ ' + todayTotal.toLocaleString('en-US', {minimumFractionDigits: 2});
+      const dSalesSub = document.getElementById('dashKpiTodaySalesSub');
+      if (dSalesSub) dSalesSub.textContent = todaySales.length + (lang === 'ar' ? ' فاتورة اليوم' : lang === 'he' ? ' חשבוניות היום' : ' invoices today');
+
+      // 2. Checks KPIs
+      const pendingChecks = window.checksCache.filter(c => c.status === 'pending' || c.status === 'deposited');
+      const pendingChkTotal = pendingChecks.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+      const dChkEl = document.getElementById('dashKpiPendingChecks');
+      if (dChkEl) dChkEl.textContent = '₪ ' + pendingChkTotal.toLocaleString('en-US', {minimumFractionDigits: 2});
+      const dChkSub = document.getElementById('dashKpiPendingChecksSub');
+      if (dChkSub) dChkSub.textContent = pendingChecks.length + (lang === 'ar' ? ' شيكات قيد التحصيل' : lang === 'he' ? ' שיקים לגבייה' : ' pending checks');
+
+      // 3. Contacts / Customer Debt KPIs
+      const contactsArr = Array.from(window.contactsCache.values());
+      const activeDebtors = contactsArr.filter(c => (c.type === 'customer' || c.type === 'both') && (Number(c.currentBalance) || 0) > 0);
+      const totalDebt = activeDebtors.reduce((sum, c) => sum + (Number(c.currentBalance) || 0), 0);
+      const dDebtEl = document.getElementById('dashKpiCustomerDebt');
+      if (dDebtEl) dDebtEl.textContent = '₪ ' + totalDebt.toLocaleString('en-US', {minimumFractionDigits: 2});
+      const dDebtSub = document.getElementById('dashKpiCustomerDebtSub');
+      if (dDebtSub) dDebtSub.textContent = activeDebtors.length + (lang === 'ar' ? ' زبائن بذمة' : lang === 'he' ? ' לקוחות בחוב' : ' customers w/ balance');
+
+      // 4. Inventory KPIs
+      const prodsArr = Array.from(window.productsCache.values());
+      const stockVal = prodsArr.reduce((sum, p) => sum + ((Number(p.currentStock) || 0) * (Number(p.purchaseCost) || 0)), 0);
+      const lowStockProds = prodsArr.filter(p => (Number(p.currentStock) || 0) <= (Number(p.minStockAlert) || 0));
+      const marbleMeters = prodsArr.filter(p => p.unitType !== 'piece').reduce((sum, p) => sum + (Number(p.currentStock) || 0), 0);
+
+      const dLowEl = document.getElementById('dashKpiLowStock');
+      if (dLowEl) dLowEl.textContent = String(lowStockProds.length);
+      const dLowSub = document.getElementById('dashKpiLowStockSub');
+      if (dLowSub) dLowSub.textContent = lowStockProds.length > 0 ? (lowStockProds[0].name || '').split('/')[0].trim() : '—';
+
+      const invValEl = document.getElementById('kpiStockValuation');
+      if (invValEl) invValEl.textContent = '₪ ' + stockVal.toLocaleString('en-US', {minimumFractionDigits: 2});
+      const invLowEl = document.getElementById('kpiLowStockCount');
+      if (invLowEl) invLowEl.textContent = String(lowStockProds.length);
+      const invMetersEl = document.getElementById('kpiMarbleMeters');
+      if (invMetersEl) invMetersEl.textContent = marbleMeters.toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + (lang === 'en' ? ' m²' : ' م²');
+      const invMetersSubEl = document.getElementById('kpiMarbleMetersSub');
+      if (invMetersSubEl) invMetersSubEl.textContent = prodsArr.filter(p => p.unitType !== 'piece').length + (lang === 'ar' ? ' أصناف بالمتر' : lang === 'he' ? ' פריטים במ"ר' : ' m² items');
+      const invActiveEl = document.getElementById('kpiActiveProducts');
+      if (invActiveEl) invActiveEl.textContent = String(prodsArr.length);
+
+      // 5. Fleet & Expenses KPIs
+      const vehiclesArr = Array.from(window.vehiclesCache.values());
+      const activeVehs = vehiclesArr.filter(v => v.status !== 'maintenance');
+      const totalKm = vehiclesArr.reduce((sum, v) => sum + (Number(v.odometerKm || v.currentOdometer || 0)), 0);
+      const totalExp = expensesData.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const costKm = totalKm > 0 ? (totalExp / totalKm) : 0;
+
+      const dFleetEl = document.getElementById('dashKpiFleetCost');
+      if (dFleetEl) dFleetEl.textContent = '₪ ' + costKm.toFixed(2);
+      const dFleetSub = document.getElementById('dashKpiFleetCostSub');
+      if (dFleetSub) dFleetSub.textContent = totalKm.toLocaleString('en-US') + (lang === 'en' ? ' km' : lang === 'he' ? ' ק"מ' : ' كم');
+
+      const fTrucksEl = document.getElementById('fleetActiveTrucksKpi');
+      if (fTrucksEl) fTrucksEl.textContent = `${activeVehs.length} / ${vehiclesArr.length}`;
+      const fTrucksSub = document.getElementById('fleetActiveTrucksSub');
+      if (fTrucksSub) fTrucksSub.textContent = (vehiclesArr.length - activeVehs.length) + (lang === 'ar' ? ' في الصيانة' : lang === 'he' ? ' בתחזוקה' : ' in maintenance');
+      const fKmEl = document.getElementById('fleetTotalKmKpi');
+      if (fKmEl) fKmEl.textContent = totalKm.toLocaleString('en-US') + (lang === 'en' ? ' km' : lang === 'he' ? ' ק"מ' : ' كم');
+      const fAvgEl = document.getElementById('fleetAvgCostKmKpi');
+      if (fAvgEl) fAvgEl.textContent = '₪ ' + costKm.toFixed(2) + ' / km';
+
+      // 6. Statements KPIs (from loaded sales & receipts)
+      const receiptsArr = Array.from(window.receiptsCache.values()).filter((v, i, a) => v && v.id && a.findIndex(x => x.id === v.id) === i);
+      const totalDebit = salesArr.reduce((sum, s) => sum + (Number(s.payDebt) || 0), 0);
+      const totalCredit = receiptsArr.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+      const closingBal = totalDebit - totalCredit;
+      const sSubEl = document.getElementById('stmtCustomerSubtitle');
+      if (sSubEl) sSubEl.textContent = contactsArr.length > 0 ? (contactsArr[0].name || '—') : '—';
+      const sDebEl = document.getElementById('stmtTotalDebit');
+      if (sDebEl) sDebEl.textContent = '₪ ' + totalDebit.toLocaleString('en-US', {minimumFractionDigits: 2});
+      const sCredEl = document.getElementById('stmtTotalCredit');
+      if (sCredEl) sCredEl.textContent = '₪ ' + totalCredit.toLocaleString('en-US', {minimumFractionDigits: 2});
+      const sBalEl = document.getElementById('stmtClosingBal');
+      if (sBalEl) sBalEl.textContent = '₪ ' + closingBal.toLocaleString('en-US', {minimumFractionDigits: 2});
+
+      // 7. Live Dashboard Alerts (bounced checks + low stock)
+      const alertsEl = document.getElementById('dashAlertsContainer');
+      if (alertsEl) {
+        const bounced = window.checksCache.filter(c => c.status === 'bounced');
+        let html = '';
+        bounced.forEach(c => {
+          html += `
+            <div class="py-3 flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="shrink-0 w-8 h-8 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center font-bold">✕</span>
+                <div>
+                  <p class="font-semibold text-white">#${c.checkNumber || c.num || ''} — ₪ ${(Number(c.amount) || 0).toLocaleString('en-US', {minimumFractionDigits:2})}</p>
+                  <p class="text-gray-400">${c.party || ''} (${c.bank || ''})</p>
+                </div>
+              </div>
+              <span class="shrink-0 text-gray-500">${c.dueDate || ''}</span>
+            </div>`;
+        });
+        lowStockProds.forEach(p => {
+          html += `
+            <div class="py-3 flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="shrink-0 w-8 h-8 rounded-lg bg-[#C5A059]/20 text-[#C5A059] flex items-center justify-center font-bold">📦</span>
+                <div>
+                  <p class="font-semibold text-white">${p.name || ''}</p>
+                  <p class="text-gray-400">${(Number(p.currentStock)||0)} / ${(Number(p.minStockAlert)||0)}</p>
+                </div>
+              </div>
+              <span class="shrink-0 text-red-400 font-bold">⚠</span>
+            </div>`;
+        });
+        alertsEl.innerHTML = html || `<div class="py-6 text-center text-gray-500" data-key="noAlertsNow">${tr('noAlertsNow')}</div>`;
+      }
+    }
 
     async function loadFirestoreData() {
       await withAuth(async (db) => {
         // Load products
+        window.productsCache.clear();
         const prodSnap = await db.collection('products').get();
         prodSnap.forEach(doc => {
           const p = doc.data();
@@ -5560,11 +5136,13 @@
           window.productsCache.set(doc.id, p);
         });
 
-        // Rebuild inventory table from Firestore
-        if (window.productsCache.size > 0) {
-          const invBody = document.getElementById('inventoryTableBody');
-          if (invBody) {
-            invBody.innerHTML = '';
+        // Rebuild inventory table from Firestore (or empty state)
+        const invBody = document.getElementById('inventoryTableBody');
+        if (invBody) {
+          invBody.innerHTML = '';
+          if (window.productsCache.size === 0) {
+            invBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-gray-500" data-key="noProductsRecorded">${tr('noProductsRecorded')}</td></tr>`;
+          } else {
             window.productsCache.forEach((p, id) => {
               const unitLabel = p.unitType === 'piece' ? 'حبة' : 'م²';
               const stock = p.currentStock || 0;
@@ -5584,39 +5162,38 @@
               invBody.appendChild(tr);
             });
           }
-
-          // Rebuild product dropdowns
-          const prodSelect = document.getElementById('prodSelect');
-          const modalPurchaseProduct = document.getElementById('modalPurchaseProduct');
-          if (prodSelect) {
-            const firstOpt = prodSelect.querySelector('option:first-child');
-            prodSelect.innerHTML = '';
-            if (firstOpt && firstOpt.value === '') prodSelect.appendChild(firstOpt);
-          }
-          window.productsCache.forEach((p, id) => {
-            if (prodSelect) {
-              const opt = document.createElement('option');
-              opt.value = id;
-              opt.textContent = p.name;
-              opt.setAttribute('data-price', p.sellingPrice || 0);
-              opt.setAttribute('data-unit', p.unitType || 'meter');
-              opt.setAttribute('data-stock', p.currentStock || 0);
-              prodSelect.appendChild(opt);
-            }
-            if (modalPurchaseProduct) {
-              const opt2 = document.createElement('option');
-              opt2.value = id;
-              opt2.textContent = p.name;
-              opt2.setAttribute('data-name', p.name);
-              opt2.setAttribute('data-factor', p.meterPerBox || 1.44);
-              opt2.setAttribute('data-unit', p.unitType || 'meter');
-              opt2.setAttribute('data-cost', p.purchaseCost || 0);
-              modalPurchaseProduct.appendChild(opt2);
-            }
-          });
         }
 
+        // Rebuild product dropdowns
+        const prodSelect = document.getElementById('prodSelect');
+        const modalPurchaseProduct = document.getElementById('modalPurchaseProduct');
+        if (prodSelect) {
+          prodSelect.innerHTML = `<option value="" data-factor="1" data-price="0" data-unit="meter" data-key="selectDefaultOpt">${tr('selectDefaultOpt')}</option>`;
+        }
+        window.productsCache.forEach((p, id) => {
+          if (prodSelect) {
+            const opt = document.createElement('option');
+            opt.value = id;
+            opt.textContent = p.name;
+            opt.setAttribute('data-price', p.sellingPrice || 0);
+            opt.setAttribute('data-unit', p.unitType || 'meter');
+            opt.setAttribute('data-stock', p.currentStock || 0);
+            prodSelect.appendChild(opt);
+          }
+          if (modalPurchaseProduct) {
+            const opt2 = document.createElement('option');
+            opt2.value = id;
+            opt2.textContent = p.name;
+            opt2.setAttribute('data-name', p.name);
+            opt2.setAttribute('data-factor', p.meterPerBox || 1.44);
+            opt2.setAttribute('data-unit', p.unitType || 'meter');
+            opt2.setAttribute('data-cost', p.purchaseCost || 0);
+            modalPurchaseProduct.appendChild(opt2);
+          }
+        });
+
         // Load contacts
+        window.contactsCache.clear();
         const contSnap = await db.collection('contacts').get();
         contSnap.forEach(doc => {
           const c = doc.data();
@@ -5624,163 +5201,232 @@
           window.contactsCache.set(doc.id, c);
         });
 
-        // Rebuild customer/supplier dropdowns
-        if (window.contactsCache.size > 0) {
-          const customerSelect = document.getElementById('customerSelect');
-          const modalDispCustomer = document.getElementById('modalDispCustomer');
-          const modalPurchaseSupplier = document.getElementById('modalPurchaseSupplier');
+        const customerSelect = document.getElementById('customerSelect');
+        const modalDispCustomer = document.getElementById('modalDispCustomer');
+        const modalPurchaseSupplier = document.getElementById('modalPurchaseSupplier');
+        if (customerSelect) customerSelect.innerHTML = `<option value="" data-balance="0" data-limit="0" data-key="selectDefaultOpt">${tr('selectDefaultOpt')}</option>`;
+        if (modalDispCustomer) modalDispCustomer.innerHTML = '';
+        if (modalPurchaseSupplier) modalPurchaseSupplier.innerHTML = '';
 
-          if (customerSelect) customerSelect.innerHTML = '';
-          if (modalDispCustomer) modalDispCustomer.innerHTML = '';
-          if (modalPurchaseSupplier) modalPurchaseSupplier.innerHTML = '';
-
-          window.contactsCache.forEach((c, id) => {
-            if (c.type === 'customer' || c.type === 'both') {
-              const balStr = '₪' + (c.currentBalance || 0).toLocaleString('en-US', {minimumFractionDigits:2});
-              if (customerSelect) {
-                const opt = new Option(c.name + ' (رصيد: ' + balStr + ')', id);
-                opt.setAttribute('data-balance', c.currentBalance || 0);
-                opt.setAttribute('data-limit', c.debtWarningLimit || 0);
-                opt.setAttribute('data-name', c.name);
-                customerSelect.add(opt);
-              }
-              if (modalDispCustomer) {
-                const opt2 = new Option(c.name, id);
-                modalDispCustomer.add(opt2);
-              }
+        window.contactsCache.forEach((c, id) => {
+          if (c.type === 'customer' || c.type === 'both') {
+            const balStr = '₪' + (c.currentBalance || 0).toLocaleString('en-US', {minimumFractionDigits:2});
+            if (customerSelect) {
+              const opt = new Option(c.name + ' (' + balStr + ')', id);
+              opt.setAttribute('data-balance', c.currentBalance || 0);
+              opt.setAttribute('data-limit', c.debtWarningLimit || 0);
+              opt.setAttribute('data-name', c.name);
+              customerSelect.add(opt);
             }
-            if (c.type === 'supplier' || c.type === 'both') {
-              if (modalPurchaseSupplier) {
-                const opt = new Option(c.name, id);
-                opt.setAttribute('data-name', c.name);
-                opt.setAttribute('data-balance', c.currentBalance || 0);
-                modalPurchaseSupplier.add(opt);
-              }
+            if (modalDispCustomer) modalDispCustomer.add(new Option(c.name, id));
+          }
+          if (c.type === 'supplier' || c.type === 'both') {
+            if (modalPurchaseSupplier) {
+              const opt = new Option(c.name, id);
+              opt.setAttribute('data-name', c.name);
+              opt.setAttribute('data-balance', c.currentBalance || 0);
+              modalPurchaseSupplier.add(opt);
             }
-          });
-        }
+          }
+        });
 
         // Load checks
         const checkSnap = await db.collection('checks').get();
         window.checksCache = [];
         const checksList = document.getElementById('checksList');
-        if (checkSnap.size > 0 && checksList) {
+        if (checksList) {
           checksList.innerHTML = '';
-          checkSnap.forEach(doc => {
-            const ch = doc.data();
-            ch.id = doc.id;
-            window.checksCache.push(ch);
-            const statusBadge = ch.status === 'cleared' ? 'bg-green-500/20 text-green-300' :
-                                ch.status === 'deposited' ? 'bg-blue-500/20 text-blue-300' :
-                                ch.status === 'bounced' ? 'bg-red-500/20 text-red-300' :
-                                'bg-amber-500/20 text-amber-300';
-            const statusText = ch.status === 'cleared' ? 'CLEARED (تم الصرف)' :
-                               ch.status === 'deposited' ? 'DEPOSITED (مودع)' :
-                               ch.status === 'bounced' ? 'BOUNCED (راجع)' :
-                               'PENDING (قيد الانتظار)';
-            const typeText = ch.type === 'received' ? 'وارد من عميل' : 'صادر لمورد';
-            const card = document.createElement('div');
-            card.className = 'bg-[#25252D] border border-[#C5A059]/50 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-md';
-            card.innerHTML = `
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-bold text-white text-sm">شيك #${ch.checkNumber || ch.num || ''}</span>
-                  <span class="px-2 py-0.5 rounded ${statusBadge} font-semibold">${statusText}</span>
-                  <span class="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 font-mono text-[10px]">${typeText}</span>
+          if (checkSnap.size === 0) {
+            checksList.innerHTML = `<div class="bg-[#25252D] border border-[#33333E] rounded-xl p-6 text-center text-gray-500 text-xs" data-key="noChecksRecorded">${tr('noChecksRecorded')}</div>`;
+          } else {
+            checkSnap.forEach(doc => {
+              const ch = doc.data();
+              ch.id = doc.id;
+              window.checksCache.push(ch);
+              const statusBadge = ch.status === 'cleared' ? 'bg-green-500/20 text-green-300' :
+                                  ch.status === 'deposited' ? 'bg-blue-500/20 text-blue-300' :
+                                  ch.status === 'bounced' ? 'bg-red-500/20 text-red-300' :
+                                  'bg-amber-500/20 text-amber-300';
+              const statusText = ch.status === 'cleared' ? 'CLEARED' :
+                                 ch.status === 'deposited' ? 'DEPOSITED' :
+                                 ch.status === 'bounced' ? 'BOUNCED' : 'PENDING';
+              const typeText = ch.type === 'received' ? 'وارد' : 'صادر';
+              const card = document.createElement('div');
+              card.className = 'bg-[#25252D] border border-[#C5A059]/50 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-md';
+              card.innerHTML = `
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-white text-sm">#${ch.checkNumber || ch.num || ''}</span>
+                    <span class="px-2 py-0.5 rounded ${statusBadge} font-semibold">${statusText}</span>
+                    <span class="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 font-mono text-[10px]">${typeText}</span>
+                  </div>
+                  <p class="text-gray-400 mt-1">${ch.bank || ''} | ${ch.branch || ''} | ${ch.account || ''} | ${ch.party || ''}</p>
+                  <p class="text-gray-500 mt-0.5">${ch.dueDate || ''}</p>
                 </div>
-                <p class="text-gray-400 mt-1">${ch.bank || ''} | فرع: ${ch.branch || ''} | حساب: ${ch.account || ''} | الطرف: ${ch.party || ''}</p>
-                <p class="text-gray-500 mt-0.5">استحقاق: ${ch.dueDate || ''}</p>
-              </div>
-              <div class="flex items-center gap-4">
-                <span class="font-mono text-base font-bold text-[#C5A059]">₪ ${(ch.amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-                <button onclick="previewCheckPdf('${doc.id}')" class="px-3 py-1.5 rounded-lg border border-[#C5A059] text-[#C5A059] hover:bg-[#C5A059]/10 font-bold flex items-center gap-1">📄 معاينة</button>
-              </div>
-            `;
-            checksList.appendChild(card);
+                <div class="flex items-center gap-4">
+                  <span class="font-mono text-base font-bold text-[#C5A059]">₪ ${(ch.amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                  <button onclick="previewCheckPdf('${doc.id}')" class="px-3 py-1.5 rounded-lg border border-[#C5A059] text-[#C5A059] hover:bg-[#C5A059]/10 font-bold flex items-center gap-1">📄</button>
+                </div>
+              `;
+              checksList.appendChild(card);
+            });
+          }
+        }
+
+        // Load vehicles, dispatches, expenses
+        try {
+          window.vehiclesCache.clear();
+          const vehSnap = await db.collection('vehicles').get();
+          vehSnap.forEach(doc => {
+            const v = doc.data();
+            v.id = doc.id;
+            window.vehiclesCache.set(doc.id, v);
           });
+          const fleetDir = document.getElementById('fleetDirectoryContainer');
+          if (fleetDir) {
+            if (window.vehiclesCache.size === 0) {
+              fleetDir.innerHTML = `<div class="col-span-full bg-[#25252D] border border-[#33333E] rounded-xl p-6 text-center text-gray-500" data-key="noVehiclesRecorded">${tr('noVehiclesRecorded')}</div>`;
+            } else {
+              fleetDir.innerHTML = Array.from(window.vehiclesCache.values()).map(v => `
+                <div class="bg-[#25252D] border border-[#33333E] rounded-xl p-4 space-y-3">
+                  <div class="flex flex-wrap justify-between items-start gap-2">
+                    <div>
+                      <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${v.status === 'maintenance' ? 'bg-orange-500/10 text-orange-400 border border-orange-500/30' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'} mb-1">${v.status === 'maintenance' ? tr('truckMaintBadge') : tr('truckActiveBadge')}</span>
+                      <h4 class="font-bold text-white text-sm">${v.name || v.model || '-'}</h4>
+                      <p class="text-gray-400">${v.plateNumber || ''}${v.driverName ? ' | ' + v.driverName : ''}</p>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 text-center bg-[#1E1E24] p-2 rounded-lg border border-[#33333E]">
+                    <div>
+                      <div class="text-gray-500 text-[10px]" data-key="currentOdoLabel">${tr('currentOdoLabel')}</div>
+                      <div class="font-bold text-white font-mono">${(Number(v.odometerKm || v.currentOdometer || 0)).toLocaleString('en-US')} km</div>
+                    </div>
+                    <div>
+                      <div class="text-gray-500 text-[10px]" data-key="colStatus">${tr('colStatus')}</div>
+                      <div class="font-bold text-gray-300">${v.status === 'maintenance' ? tr('truckMaintBadge') : tr('truckActiveBadge')}</div>
+                    </div>
+                  </div>
+                </div>
+              `).join('');
+            }
+          }
+        } catch (errVeh) {
+          console.warn('Vehicles load note:', errVeh);
+        }
+
+        try {
+          const dispSnap = await db.collection('dispatches').get();
+          dispatchesData = [];
+          dispSnap.forEach(doc => { dispatchesData.push({ id: doc.id, ...doc.data() }); });
+          renderDispatches();
+        } catch (errDisp) {
+          console.warn('Dispatches load note:', errDisp);
+        }
+
+        try {
+          const expSnap = await db.collection('expenses').get();
+          expensesData = [];
+          expSnap.forEach(doc => { expensesData.push({ id: doc.id, ...doc.data() }); });
+          renderExpenses();
+        } catch (errExp) {
+          console.warn('Expenses load note:', errExp);
         }
 
         // Load receipts
+        const stmtBody = document.getElementById('statementTableBody') || document.querySelector('#view-statements tbody');
+        if (stmtBody) stmtBody.innerHTML = '';
         try {
           const recSnap = await db.collection('receipts').get();
-          if (recSnap.size > 0) {
-            recSnap.forEach(doc => {
-              const r = doc.data();
-              r.id = doc.id;
-              window.receiptsCache.set(r.receiptNumber || doc.id, r);
-              window.receiptsCache.set(doc.id, r);
-
-              const existingRow = document.getElementById('row-' + (r.receiptNumber || doc.id));
-              const tbody = document.querySelector('#view-statements tbody');
-              if (!existingRow && tbody) {
-                const tr = document.createElement('tr');
-                tr.id = 'row-' + (r.receiptNumber || doc.id);
-                tr.className = 'bg-green-500/10 font-bold';
-                tr.innerHTML = `
-                  <td class="py-2.5 px-3 font-mono text-gray-300">${r.date || 'اليوم'}</td>
-                  <td class="py-2.5 px-3 font-mono text-[#C5A059]">${r.receiptNumber || doc.id}</td>
-                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-green-500/20 text-green-300">سند قبض</span></td>
-                  <td class="py-2.5 px-3">سند قبض تسديد على الحساب (${(r.cash || 0) > 0 ? 'نقداً ' : ''}${(r.check || 0) > 0 ? 'شيك #' + (r.checkNumber || '') : ''})</td>
-                  <td class="py-2.5 px-3 font-mono text-gray-500">-</td>
-                  <td class="py-2.5 px-3 font-mono text-green-400">₪ ${(r.amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
-                  <td class="py-2.5 px-3 font-mono text-[#C5A059]">-</td>
-                  <td class="py-2.5 px-3">
-                    <div class="flex items-center justify-center gap-1.5">
-                      <button onclick="previewReceiptPdf('${r.receiptNumber || doc.id}')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center gap-1 font-semibold text-[11px]">
-                        <span>📄</span> معاينة
-                      </button>
-                      <button onclick="openEditReceiptModal('${r.receiptNumber || doc.id}')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-blue-400 border border-blue-500/40 flex items-center gap-1 font-semibold text-[11px]">
-                        <span>✏️</span> تعديل
-                      </button>
-                    </div>
-                  </td>
-                `;
-                tbody.appendChild(tr);
-              }
-            });
-          }
+          recSnap.forEach(doc => {
+            const r = doc.data();
+            r.id = doc.id;
+            window.receiptsCache.set(r.receiptNumber || doc.id, r);
+            window.receiptsCache.set(doc.id, r);
+            if (stmtBody) {
+              const tr = document.createElement('tr');
+              tr.id = 'row-' + (r.receiptNumber || doc.id);
+              tr.className = 'bg-green-500/10 font-bold';
+              tr.innerHTML = `
+                <td class="py-2.5 px-3 font-mono text-gray-300">${r.date || ''}</td>
+                <td class="py-2.5 px-3 font-mono text-[#C5A059]">${r.receiptNumber || doc.id}</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-green-500/20 text-green-300">${tr('typeReceipt')}</span></td>
+                <td class="py-2.5 px-3">${r.notes || ''}</td>
+                <td class="py-2.5 px-3 font-mono text-gray-500">-</td>
+                <td class="py-2.5 px-3 font-mono text-green-400">₪ ${(r.amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                <td class="py-2.5 px-3 font-mono text-[#C5A059]">-</td>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center justify-center gap-1.5">
+                    <button onclick="previewReceiptPdf('${r.receiptNumber || doc.id}')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center gap-1 font-semibold text-[11px]">📄</button>
+                    <button onclick="openEditReceiptModal('${r.receiptNumber || doc.id}')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-blue-400 border border-blue-500/40 flex items-center gap-1 font-semibold text-[11px]">✏️</button>
+                  </div>
+                </td>
+              `;
+              stmtBody.appendChild(tr);
+            }
+          });
         } catch (errRec) {
           console.warn('Receipts load note:', errRec);
         }
 
         // Load sales
+        const recentSales = document.getElementById('recentSalesBody');
+        if (recentSales) recentSales.innerHTML = '';
         try {
           const saleSnap = await db.collection('sales').get();
-          if (saleSnap.size > 0) {
-            saleSnap.forEach(doc => {
-              const s = doc.data();
-              s.id = doc.id;
-              window.salesCache.set(s.invoiceNumber || doc.id, s);
-              window.salesCache.set(doc.id, s);
-
-              // Add to recent sales table if not already present
-              const recentSales = document.getElementById('recentSalesBody');
-              if (recentSales && !document.getElementById('row-sale-' + (s.invoiceNumber || doc.id))) {
-                const tr = document.createElement('tr');
-                tr.id = 'row-sale-' + (s.invoiceNumber || doc.id);
-                const payType = (s.payDebt || 0) > 0 && ((s.payCash || 0) > 0 || (s.payCheck || 0) > 0) ? 'دفع مجزأ' : ((s.payDebt || 0) > 0 ? 'ذمة على الحساب' : 'مسددة بالكامل');
-                const itemDesc = s.items && s.items.length > 0 ? `${s.items[0].qty} ${s.items[0].unit || ''} ${s.items[0].productName ? s.items[0].productName.split('/')[0].trim() : ''}` : 'أصناف مبيعات';
-                tr.innerHTML = `
-                  <td class="py-2.5 px-3 font-mono text-gray-400">${s.date || 'اليوم'}</td>
-                  <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold">${s.invoiceNumber || doc.id}</td>
-                  <td class="py-2.5 px-3 text-white">${s.customerName || 'عميل نقدي'}</td>
-                  <td class="py-2.5 px-3 text-gray-300">${itemDesc}</td>
-                  <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold">₪ ${(s.total || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
-                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded ${(s.payDebt || 0) > 0 ? 'bg-orange-500/20 text-orange-300' : 'bg-green-500/20 text-green-300'} font-semibold">${payType}</span></td>
-                  <td class="py-2.5 px-3 text-center">
-                    <button onclick="previewInvoicePdf('${s.invoiceNumber || doc.id}')" class="px-2.5 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center justify-center gap-1 font-semibold mx-auto">
-                      <span>📄</span> PDF
-                    </button>
-                  </td>
-                `;
-                recentSales.prepend(tr);
-              }
-            });
+          if (saleSnap.size === 0 && recentSales) {
+            recentSales.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-gray-500" data-key="noSalesRecorded">${tr('noSalesRecorded')}</td></tr>`;
           }
+          saleSnap.forEach(doc => {
+            const s = doc.data();
+            s.id = doc.id;
+            window.salesCache.set(s.invoiceNumber || doc.id, s);
+            window.salesCache.set(doc.id, s);
+
+            if (recentSales) {
+              const tr = document.createElement('tr');
+              tr.id = 'row-sale-' + (s.invoiceNumber || doc.id);
+              const payType = (s.payDebt || 0) > 0 && ((s.payCash || 0) > 0 || (s.payCheck || 0) > 0) ? 'دفع مجزأ' : ((s.payDebt || 0) > 0 ? tr('payOnAccountBadge') : tr('paidFullBadge'));
+              const itemDesc = s.items && s.items.length > 0 ? `${s.items[0].qty} ${s.items[0].unit || ''} ${s.items[0].productName ? s.items[0].productName.split('/')[0].trim() : ''}` : '-';
+              tr.innerHTML = `
+                <td class="py-2.5 px-3 font-mono text-gray-400">${s.date || ''}</td>
+                <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold">${s.invoiceNumber || doc.id}</td>
+                <td class="py-2.5 px-3 text-white">${s.customerName || ''}</td>
+                <td class="py-2.5 px-3 text-gray-300">${itemDesc}</td>
+                <td class="py-2.5 px-3 font-mono text-[#C5A059] font-bold">₪ ${(s.total || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded ${(s.payDebt || 0) > 0 ? 'bg-orange-500/20 text-orange-300' : 'bg-green-500/20 text-green-300'} font-semibold">${payType}</span></td>
+                <td class="py-2.5 px-3 text-center">
+                  <button onclick="previewInvoicePdf('${s.invoiceNumber || doc.id}')" class="px-2.5 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center justify-center gap-1 font-semibold mx-auto"><span>📄</span> PDF</button>
+                </td>
+              `;
+              recentSales.prepend(tr);
+            }
+
+            if (stmtBody && (s.payDebt || 0) > 0) {
+              const str = document.createElement('tr');
+              str.innerHTML = `
+                <td class="py-2.5 px-3 font-mono text-gray-400 whitespace-nowrap">${s.date || ''}</td>
+                <td class="py-2.5 px-3 font-mono text-[#C5A059] whitespace-nowrap">${s.invoiceNumber || doc.id}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">${tr('typeTaxInv')}</span></td>
+                <td class="py-2.5 px-3">${s.customerName || ''}</td>
+                <td class="py-2.5 px-3 font-mono text-orange-400 font-semibold whitespace-nowrap">₪ ${(s.payDebt || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                <td class="py-2.5 px-3 font-mono text-gray-500">-</td>
+                <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">-</td>
+                <td class="py-2.5 px-3 text-center">
+                  <button onclick="previewInvoicePdf('${s.invoiceNumber || doc.id}')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center justify-center gap-1 font-semibold text-[11px] mx-auto">📄</button>
+                </td>
+              `;
+              stmtBody.appendChild(str);
+            }
+          });
         } catch (errSales) {
           console.warn('Sales load note:', errSales);
         }
 
+        if (stmtBody && stmtBody.children.length === 0) {
+          stmtBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-gray-500" data-key="noLedgerRecorded">${tr('noLedgerRecorded')}</td></tr>`;
+        }
+
+        refreshAllKpisFromDb();
         console.log('✓ Loaded from Firestore:', window.productsCache.size, 'products,', window.contactsCache.size, 'contacts,', window.checksCache.length, 'checks');
       });
     }
