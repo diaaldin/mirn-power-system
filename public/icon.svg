@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#121214"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#C5A059" stroke-width="14"/>
+  <rect x="76" y="156" width="360" height="128" rx="28" fill="#C5A059"/>
+  <text x="256" y="240" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="82" fill="#121214" letter-spacing="4">M.I.R.N</text>
+  <text x="256" y="362" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="44" fill="#FFFFFF" letter-spacing="6">POWER</text>
+</svg>
