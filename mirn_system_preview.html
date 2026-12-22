@@ -487,36 +487,36 @@
   </div>
 
   <!-- MAIN APP SHELL (Hidden until authenticated & active) -->
-  <div id="appShell" class="hidden">
-  <div class="max-w-7xl mx-auto space-y-5 sm:space-y-6">
+  <div id="appShell" class="hidden pb-20 sm:pb-0">
+  <div class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
 
     <!-- Header & Brand Bar -->
-    <header class="bg-[#1E1E24] border border-[#33333E] rounded-2xl p-3.5 sm:p-4 md:p-5 flex flex-wrap items-center justify-between gap-3 sm:gap-4 shadow-xl">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="shrink-0 bg-[#C5A059] text-black font-extrabold px-3 py-1.5 rounded-lg text-base sm:text-lg tracking-wider shadow-md">
+    <header class="bg-[#1E1E24] border border-[#33333E] rounded-2xl p-2.5 sm:p-4 md:p-5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 shadow-xl">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="shrink-0 bg-[#C5A059] text-black font-extrabold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-sm sm:text-lg tracking-wider shadow-md">
           M.I.R.N
         </div>
         <div class="min-w-0">
-          <h1 class="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-white flex flex-wrap items-center gap-2">
-            <span>M.I.R.N POWER</span> <span class="shrink-0 text-xs bg-[#C5A059]/20 text-[#C5A059] border border-[#C5A059]/40 px-2 py-0.5 rounded-full font-normal">v1.0 Ready</span>
+          <h1 class="text-base sm:text-xl md:text-2xl font-bold tracking-tight text-white flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span>M.I.R.N POWER</span> <span class="shrink-0 text-[10px] sm:text-xs bg-[#C5A059]/20 text-[#C5A059] border border-[#C5A059]/40 px-2 py-0.5 rounded-full font-normal">v1.0 Ready</span>
           </h1>
-          <p class="text-xs text-gray-400" id="headerSubtitle">نظام إدارة التجارة والمحاسبة والأسطول - شايش، رخام، أدوات صحية، نقل</p>
+          <p class="hidden sm:block text-xs text-gray-400" id="headerSubtitle">نظام إدارة التجارة والمحاسبة والأسطول - شايش، رخام، أدوات صحية، نقل</p>
         </div>
       </div>
 
       <!-- User RBAC & Language Badges -->
       <div class="flex items-center flex-wrap gap-2 sm:gap-3 w-full md:w-auto justify-between sm:justify-end">
         <!-- Authenticated User Badge & Logout -->
-        <div class="flex items-center flex-wrap gap-2 bg-[#25252D] border border-[#C5A059]/40 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs w-full sm:w-auto max-w-full">
+        <div class="flex items-center gap-1.5 sm:gap-2 bg-[#25252D] border border-[#C5A059]/40 rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs flex-1 sm:flex-initial min-w-0">
           <span class="text-[#C5A059] font-bold shrink-0">👤</span>
-          <span id="headerUserName" class="text-white font-semibold truncate max-w-[140px] sm:max-w-none">...</span>
-          <span id="headerUserRoleBadge" class="shrink-0 px-2 py-0.5 rounded bg-[#C5A059]/20 text-[#C5A059] text-[10px] font-bold uppercase">-</span>
+          <span id="headerUserName" class="text-white font-semibold truncate max-w-[100px] sm:max-w-none">...</span>
+          <span id="headerUserRoleBadge" class="hidden sm:inline-block shrink-0 px-2 py-0.5 rounded bg-[#C5A059]/20 text-[#C5A059] text-[10px] font-bold uppercase">-</span>
           <button onclick="handleLogout()" data-key="logoutBtn" class="ms-auto sm:ms-1 shrink-0 px-2 py-0.5 rounded bg-red-500/20 hover:bg-red-500/30 text-red-300 text-[10px] font-bold transition">خروج</button>
         </div>
-        <div class="flex items-center bg-[#25252D] border border-[#33333E] rounded-xl p-1 text-xs w-full sm:w-auto justify-center">
-          <button onclick="setLang('ar')" id="btnAr" class="lang-btn-ar px-3 py-1 rounded-lg font-semibold bg-[#C5A059] text-black transition">العربية</button>
-          <button onclick="setLang('he')" id="btnHe" class="lang-btn-he px-3 py-1 rounded-lg font-medium text-gray-300 hover:text-white transition">עברית</button>
-          <button onclick="setLang('en')" id="btnEn" class="lang-btn-en px-3 py-1 rounded-lg font-medium text-gray-300 hover:text-white transition">English</button>
+        <div class="flex items-center bg-[#25252D] border border-[#33333E] rounded-xl p-0.5 sm:p-1 text-[11px] sm:text-xs shrink-0">
+          <button onclick="setLang('ar')" id="btnAr" class="lang-btn-ar px-2 sm:px-3 py-1 rounded-lg font-semibold bg-[#C5A059] text-black transition">العربية</button>
+          <button onclick="setLang('he')" id="btnHe" class="lang-btn-he px-2 sm:px-3 py-1 rounded-lg font-medium text-gray-300 hover:text-white transition">עברית</button>
+          <button onclick="setLang('en')" id="btnEn" class="lang-btn-en px-2 sm:px-3 py-1 rounded-lg font-medium text-gray-300 hover:text-white transition">EN</button>
         </div>
         <div class="hidden md:flex items-center gap-2 bg-[#2E7D32]/20 border border-[#2E7D32]/40 text-[#4CAF50] text-xs px-3 py-1.5 rounded-xl font-medium">
           <span class="w-2 h-2 rounded-full bg-[#4CAF50] animate-pulse"></span>
@@ -525,8 +525,8 @@
       </div>
     </header>
 
-    <!-- Navigation Tabs -->
-    <nav class="flex overflow-x-auto gap-2 border-b border-[#33333E] pb-2 text-xs sm:text-sm">
+    <!-- Desktop Navigation Tabs -->
+    <nav class="hidden sm:flex overflow-x-auto gap-2 border-b border-[#33333E] pb-2 text-xs sm:text-sm">
       <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn shrink-0 whitespace-nowrap px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl font-semibold bg-[#C5A059] text-black transition flex items-center gap-2">
         <span>📊</span> <span class="tab-text" data-key="tabDashboard">لوحة التحكم</span>
       </button>
@@ -1698,6 +1698,57 @@
     </section>
 
   </div>
+
+  <!-- Mobile Bottom App Bar (< 640px only) -->
+  <nav id="mobileBottomNav" class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#1A1A20]/95 backdrop-blur-md border-t border-[#C5A059]/30 px-1.5 py-1.5 shadow-[0_-8px_24px_rgba(0,0,0,0.45)] print:hidden">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto">
+      <button type="button" onclick="switchTab('dashboard')" id="mob-tab-dashboard" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-[#C5A059]/15 text-[#C5A059] font-bold transition">
+        <span class="text-base leading-none">📊</span>
+        <span class="text-[10px] mt-1 truncate max-w-full" data-key="mobNavDashboard">الرئيسية</span>
+      </button>
+      <button type="button" onclick="switchTab('pos')" id="mob-tab-pos" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-gray-400 hover:text-white font-medium transition">
+        <span class="text-base leading-none">🛒</span>
+        <span class="text-[10px] mt-1 truncate max-w-full" data-key="mobNavPos">المبيعات</span>
+      </button>
+      <button type="button" onclick="switchTab('inventory')" id="mob-tab-inventory" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-gray-400 hover:text-white font-medium transition">
+        <span class="text-base leading-none">📦</span>
+        <span class="text-[10px] mt-1 truncate max-w-full" data-key="mobNavInventory">المخزون</span>
+      </button>
+      <button type="button" onclick="switchTab('statements')" id="mob-tab-statements" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-gray-400 hover:text-white font-medium transition">
+        <span class="text-base leading-none">📑</span>
+        <span class="text-[10px] mt-1 truncate max-w-full" data-key="mobNavStatements">الذمم</span>
+      </button>
+      <button type="button" onclick="toggleMobileMoreSheet()" id="mob-tab-more" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-gray-400 hover:text-white font-medium transition">
+        <span class="text-base leading-none">☰</span>
+        <span class="text-[10px] mt-1 truncate max-w-full" data-key="mobNavMore">المزيد</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile "More" Slide-Up Sheet (< 640px only) -->
+  <div id="mobileMoreSheet" class="hidden sm:hidden fixed inset-0 z-50 flex flex-col justify-end print:hidden">
+    <div onclick="closeMobileMoreSheet()" class="flex-1 bg-black/70 backdrop-blur-[2px]"></div>
+    <div class="bg-[#1E1E24] border-t border-[#C5A059]/50 rounded-t-2xl p-4 pb-6 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#33333E] pb-2.5">
+        <span class="text-xs font-bold text-[#C5A059]" data-key="mobMoreTitle">أقسام أخرى</span>
+        <button type="button" onclick="closeMobileMoreSheet()" class="text-gray-400 hover:text-white text-base px-2">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="switchTab('checks')" id="mob-tab-checks" class="flex items-center gap-2.5 p-3 rounded-xl bg-[#25252D] border border-[#33333E] text-gray-200 hover:border-[#C5A059]/50 font-semibold text-xs transition">
+          <span class="text-base shrink-0">🏦</span>
+          <span class="truncate" data-key="tabChecks">سجل الشيكات والمقاصة</span>
+        </button>
+        <button type="button" onclick="switchTab('fleet')" id="mob-tab-fleet" class="flex items-center gap-2.5 p-3 rounded-xl bg-[#25252D] border border-[#33333E] text-gray-200 hover:border-[#C5A059]/50 font-semibold text-xs transition">
+          <span class="text-base shrink-0">🚚</span>
+          <span class="truncate" data-key="tabFleet">أسطول النقل والشحن</span>
+        </button>
+        <button type="button" onclick="switchTab('admin')" id="mob-tab-admin" class="hidden col-span-2 flex items-center gap-2.5 p-3 rounded-xl bg-[#25252D] border border-[#C5A059]/40 text-[#C5A059] font-semibold text-xs transition">
+          <span class="text-base shrink-0">🛡️</span>
+          <span class="truncate" data-key="tabAdmin">لوحة المسؤول</span>
+        </button>
+      </div>
+    </div>
+  </div>
   </div><!-- /#appShell -->
 
   <!-- Interactive Logic Script -->
@@ -1981,6 +2032,13 @@
         tabChecks: 'سجل الشيكات والمقاصة',
         tabFleet: 'أسطول النقل والشحن',
         tabAdmin: 'لوحة المسؤول',
+        mobNavDashboard: 'الرئيسية',
+        mobNavPos: 'المبيعات',
+        mobNavInventory: 'المخزون',
+        mobNavStatements: 'الذمم',
+        mobNavMore: 'المزيد',
+        mobMoreTitle: 'أقسام أخرى',
+        logoutSuccessToast: 'تم تسجيل الخروج بنجاح',
         superAdminPreviewMsg: '⚠️ معاينة المسؤول: هذه الصفحة معطلة حالياً للمستخدمين العاديين (أو وضع الصيانة مفعل).',
         managePermissionsBtn: 'إدارة الصلاحيات',
         lockedPageDefaultTitle: 'الصفحة غير متاحة حالياً',
@@ -2195,6 +2253,13 @@
         tabChecks: 'קופת שיקים ומסלקה',
         tabFleet: 'צי רכב ולוגיסטיקה',
         tabAdmin: 'פאנל ניהול',
+        mobNavDashboard: 'ראשי',
+        mobNavPos: 'מכירות',
+        mobNavInventory: 'מלאי',
+        mobNavStatements: 'כרטסת',
+        mobNavMore: 'עוד',
+        mobMoreTitle: 'עוד מחלקות',
+        logoutSuccessToast: 'התנתקת בהצלחה',
         superAdminPreviewMsg: '⚠️ תצוגת מנהל על: דף זה מושבת כעת למשתמשים רגילים (או שמצב תחזוקה פעיל).',
         managePermissionsBtn: 'ניהול הרשאות',
         lockedPageDefaultTitle: 'הדף אינו זמין כעת',
@@ -2409,6 +2474,13 @@
         tabChecks: 'Check Registry',
         tabFleet: 'Fleet & Hauling',
         tabAdmin: 'Admin Panel',
+        mobNavDashboard: 'Home',
+        mobNavPos: 'POS',
+        mobNavInventory: 'Stock',
+        mobNavStatements: 'Ledger',
+        mobNavMore: 'More',
+        mobMoreTitle: 'More Sections',
+        logoutSuccessToast: 'Signed out successfully',
         superAdminPreviewMsg: '⚠️ Super Admin Preview: This page is currently disabled for regular users (or Maintenance Mode is ON).',
         managePermissionsBtn: 'Manage Access',
         lockedPageDefaultTitle: 'Page Currently Unavailable',
@@ -2716,15 +2788,23 @@
         if (isSuper) adminTab.classList.remove('hidden');
         else adminTab.classList.add('hidden');
       }
+      const mobAdminBtn = document.getElementById('mob-tab-admin');
+      if (mobAdminBtn) {
+        if (isSuper) mobAdminBtn.classList.remove('hidden');
+        else mobAdminBtn.classList.add('hidden');
+      }
 
       ['dashboard', 'pos', 'inventory', 'statements', 'checks', 'fleet'].forEach(p => {
         const tabEl = document.getElementById('tab-' + p);
-        if (!tabEl) return;
+        const mobEl = document.getElementById('mob-tab-' + p);
         const access = canAccessPage(p);
-        if (!access.allowed || access.inactiveForStaff) {
-          tabEl.classList.add('opacity-70');
-        } else {
-          tabEl.classList.remove('opacity-70');
+        if (tabEl) {
+          if (!access.allowed || access.inactiveForStaff) tabEl.classList.add('opacity-70');
+          else tabEl.classList.remove('opacity-70');
+        }
+        if (mobEl) {
+          if (!access.allowed || access.inactiveForStaff) mobEl.classList.add('opacity-50');
+          else mobEl.classList.remove('opacity-50');
         }
       });
 
@@ -2842,11 +2922,56 @@
       const activeTab = document.getElementById('tab-' + tab);
       if (activeTab) activeTab.className = 'tab-btn shrink-0 whitespace-nowrap px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl font-semibold bg-[#C5A059] text-black transition flex items-center gap-2';
 
+      syncMobileNavActive(tab);
+      closeMobileMoreSheet();
+
       if (tab === 'admin') {
         if (typeof loadAdminUsers === 'function') loadAdminUsers();
         if (typeof renderAdminPageControls === 'function') renderAdminPageControls();
         if (typeof loadAdminAuditLogs === 'function') loadAdminAuditLogs();
       }
+    }
+
+    function syncMobileNavActive(tab) {
+      ['dashboard', 'pos', 'inventory', 'statements'].forEach(t => {
+        const btn = document.getElementById('mob-tab-' + t);
+        if (!btn) return;
+        if (t === tab) {
+          btn.className = 'flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-[#C5A059]/15 text-[#C5A059] font-bold transition';
+        } else {
+          btn.className = 'flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-gray-400 hover:text-white font-medium transition';
+        }
+      });
+      const moreTabs = ['checks', 'fleet', 'admin'];
+      const moreBtn = document.getElementById('mob-tab-more');
+      if (moreBtn) {
+        if (moreTabs.includes(tab)) {
+          moreBtn.className = 'flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-[#C5A059]/15 text-[#C5A059] font-bold transition';
+        } else {
+          moreBtn.className = 'flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-gray-400 hover:text-white font-medium transition';
+        }
+      }
+      moreTabs.forEach(t => {
+        const sBtn = document.getElementById('mob-tab-' + t);
+        if (!sBtn) return;
+        const hiddenCls = (t === 'admin' && window.currentUserProfile?.role !== 'super_admin') ? 'hidden ' : '';
+        if (t === tab) {
+          sBtn.className = hiddenCls + (t === 'admin' ? 'col-span-2 ' : '') + 'flex items-center gap-2.5 p-3 rounded-xl bg-[#C5A059] text-black font-bold text-xs transition';
+        } else {
+          sBtn.className = hiddenCls + (t === 'admin' ? 'col-span-2 ' : '') + 'flex items-center gap-2.5 p-3 rounded-xl bg-[#25252D] border border-[#33333E] text-gray-200 hover:border-[#C5A059]/50 font-semibold text-xs transition';
+        }
+      });
+    }
+
+    function toggleMobileMoreSheet() {
+      const sheet = document.getElementById('mobileMoreSheet');
+      if (!sheet) return;
+      sheet.classList.toggle('hidden');
+    }
+
+    function closeMobileMoreSheet() {
+      const sheet = document.getElementById('mobileMoreSheet');
+      if (sheet) sheet.classList.add('hidden');
     }
 
     function toggleVatMode() {
@@ -5794,7 +5919,7 @@
       if (passInput) passInput.value = '';
       resetAuthReadyPromise();
       await window.mirnAuth.signOut();
-      if (!silent) showToast('تم تسجيل الخروج بنجاح');
+      if (!silent) showToast(tr('logoutSuccessToast'));
     }
 
     function updateHeaderForUser(profile) {
