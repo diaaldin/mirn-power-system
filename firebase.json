@@ -4,6 +4,7 @@
     "indexes": "firestore.indexes.json"
   },
   "hosting": {
+    "site": "mirn-power-system",
     "public": "public",
     "ignore": [
       "firebase.json",
