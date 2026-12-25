@@ -864,6 +864,14 @@
           </div>
         </div>
 
+        <!-- Customer Filter Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 bg-[#25252D] border border-[#33333E] rounded-xl p-3 text-xs">
+          <label for="statementCustomerSelect" class="font-bold text-gray-300 shrink-0" data-key="stmtFilterCustLabel">اختر الزبون:</label>
+          <select id="statementCustomerSelect" onchange="renderCustomerStatement()" class="w-full sm:max-w-md bg-[#1E1E24] border border-[#33333E] focus:border-[#C5A059] rounded-xl px-3 py-2 text-white outline-none">
+            <option value="all" data-option-key="stmtAllCustomersOpt">جميع الزبائن</option>
+          </select>
+        </div>
+
         <!-- Balances Grid -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="bg-[#25252D] p-2.5 sm:p-3 rounded-xl border border-[#33333E]">
@@ -1621,6 +1629,8 @@
         noLedgerRecorded: 'لا توجد حركات مالية مسجلة في قاعدة البيانات',
         noChecksRecorded: 'لا توجد شيكات مسجلة في قاعدة البيانات',
         noVehiclesRecorded: 'لا توجد شاحنات مسجلة في قاعدة البيانات',
+        stmtFilterCustLabel: 'اختر الزبون:',
+        stmtAllCustomersOpt: 'جميع الزبائن',
         superAdminPreviewMsg: '⚠️ معاينة المسؤول: هذه الصفحة معطلة حالياً للمستخدمين العاديين (أو وضع الصيانة مفعل).',
         managePermissionsBtn: 'إدارة الصلاحيات',
         lockedPageDefaultTitle: 'الصفحة غير متاحة حالياً',
@@ -1850,6 +1860,8 @@
         noLedgerRecorded: 'אין תנועות כספיות רשומות במסד הנתונים',
         noChecksRecorded: 'אין שיקים רשומים במסד הנתונים',
         noVehiclesRecorded: 'אין משאיות רשומות במסד הנתונים',
+        stmtFilterCustLabel: 'בחר לקוח:',
+        stmtAllCustomersOpt: 'כל הלקוחות',
         superAdminPreviewMsg: '⚠️ תצוגת מנהל על: דף זה מושבת כעת למשתמשים רגילים (או שמצב תחזוקה פעיל).',
         managePermissionsBtn: 'ניהול הרשאות',
         lockedPageDefaultTitle: 'הדף אינו זמין כעת',
@@ -2079,6 +2091,8 @@
         noLedgerRecorded: 'No ledger transactions recorded in database',
         noChecksRecorded: 'No checks recorded in database',
         noVehiclesRecorded: 'No vehicles recorded in database',
+        stmtFilterCustLabel: 'Select Customer:',
+        stmtAllCustomersOpt: 'All Customers',
         superAdminPreviewMsg: '⚠️ Super Admin Preview: This page is currently disabled for regular users (or Maintenance Mode is ON).',
         managePermissionsBtn: 'Manage Access',
         lockedPageDefaultTitle: 'Page Currently Unavailable',
@@ -2318,6 +2332,7 @@
       if (typeof renderDispatches === 'function') renderDispatches();
       if (typeof renderExpenses === 'function') renderExpenses();
       if (typeof refreshAllKpisFromDb === 'function') refreshAllKpisFromDb();
+      if (typeof renderCustomerStatement === 'function') renderCustomerStatement();
       if (window.currentUserProfile && typeof applyAccessControlToNav === 'function') {
         applyAccessControlToNav();
       }
@@ -3615,6 +3630,17 @@
               <div class="w-full sm:w-auto ${lang === 'en' ? 'sm:text-right' : 'sm:text-left'} space-y-1">
                 <div class="bg-[#1E1E24] text-white px-3 py-1 rounded font-bold text-xs inline-block">${t.stmtBadge}</div>
                 <div class="text-[10px] text-gray-600">${t.dateLabel}: ${new Date().toISOString().split('T')[0]}</div>
+              </div>
+            </div>
+            <div class="bg-gray-50 border border-gray-200 rounded p-2.5 flex flex-wrap justify-between items-center gap-2 text-[11px]">
+              <div>
+                <span class="text-gray-500 font-bold">${t.invCustHeader}:</span>
+                <strong class="text-gray-900 ms-1">${document.getElementById('stmtCustomerSubtitle')?.textContent || tr('stmtAllCustomersOpt')}</strong>
+              </div>
+              <div class="flex flex-wrap gap-3 font-mono">
+                <span>${tr('stmtTotalDebit')}: <strong class="text-orange-700">${document.getElementById('stmtTotalDebit')?.textContent || '₪ 0.00'}</strong></span>
+                <span>${tr('stmtTotalCredit')}: <strong class="text-emerald-700">${document.getElementById('stmtTotalCredit')?.textContent || '₪ 0.00'}</strong></span>
+                <span>${tr('stmtClosingBal')}: <strong class="text-[#9E7D3B]">${document.getElementById('stmtClosingBal')?.textContent || '₪ 0.00'}</strong></span>
               </div>
             </div>
             <div class="overflow-x-auto">
@@ -5231,9 +5257,12 @@
         });
 
         const customerSelect = document.getElementById('customerSelect');
+        const statementCustomerSelect = document.getElementById('statementCustomerSelect');
+        const prevStmtCust = statementCustomerSelect ? statementCustomerSelect.value : 'all';
         const modalDispCustomer = document.getElementById('modalDispCustomer');
         const modalPurchaseSupplier = document.getElementById('modalPurchaseSupplier');
         if (customerSelect) customerSelect.innerHTML = `<option value="" data-balance="0" data-limit="0" data-key="selectDefaultOpt">${tr('selectDefaultOpt')}</option>`;
+        if (statementCustomerSelect) statementCustomerSelect.innerHTML = `<option value="all" data-option-key="stmtAllCustomersOpt">${tr('stmtAllCustomersOpt')}</option>`;
         if (modalDispCustomer) modalDispCustomer.innerHTML = '';
         if (modalPurchaseSupplier) modalPurchaseSupplier.innerHTML = '';
 
@@ -5247,6 +5276,9 @@
               opt.setAttribute('data-name', c.name);
               customerSelect.add(opt);
             }
+            if (statementCustomerSelect) {
+              statementCustomerSelect.add(new Option(c.name + ' (' + balStr + ')', id));
+            }
             if (modalDispCustomer) modalDispCustomer.add(new Option(c.name, id));
           }
           if (c.type === 'supplier' || c.type === 'both') {
@@ -5258,6 +5290,9 @@
             }
           }
         });
+        if (statementCustomerSelect && prevStmtCust && Array.from(statementCustomerSelect.options).some(o => o.value === prevStmtCust)) {
+          statementCustomerSelect.value = prevStmtCust;
+        }
 
         // Load checks
         const checkSnap = await db.collection('checks').get();
@@ -5456,8 +5491,110 @@
         }
 
         refreshAllKpisFromDb();
+        renderCustomerStatement();
         console.log('✓ Loaded from Firestore:', window.productsCache.size, 'products,', window.contactsCache.size, 'contacts,', window.checksCache.length, 'checks');
       });
+    }
+
+    function renderCustomerStatement() {
+      const sel = document.getElementById('statementCustomerSelect');
+      const selectedId = sel ? sel.value : 'all';
+      const contact = selectedId !== 'all' ? window.contactsCache.get(selectedId) : null;
+
+      const sSubEl = document.getElementById('stmtCustomerSubtitle');
+      if (sSubEl) {
+        if (contact) {
+          sSubEl.textContent = `${contact.name || '—'}${contact.taxId ? ' - ' + contact.taxId : ''}${contact.phone ? ' | ' + contact.phone : ''}`;
+        } else {
+          sSubEl.textContent = tr('stmtAllCustomersOpt');
+        }
+      }
+
+      const matchesCustomer = (rec) => {
+        if (selectedId === 'all') return true;
+        if (!rec) return false;
+        if (rec.customerId && rec.customerId === selectedId) return true;
+        if (contact && contact.name && rec.customerName && rec.customerName.trim() === contact.name.trim()) return true;
+        return false;
+      };
+
+      const salesArr = Array.from(window.salesCache.values()).filter((v, i, a) => v && (v.id || v.invoiceNumber) && a.findIndex(x => (x.id || x.invoiceNumber) === (v.id || v.invoiceNumber)) === i);
+      const receiptsArr = Array.from(window.receiptsCache.values()).filter((v, i, a) => v && (v.id || v.receiptNumber) && a.findIndex(x => (x.id || x.receiptNumber) === (v.id || v.receiptNumber)) === i);
+
+      const entries = [];
+      salesArr.forEach(s => {
+        if (!matchesCustomer(s)) return;
+        const debtAmt = Number(s.payDebt) || 0;
+        if (debtAmt <= 0) return;
+        const ref = s.invoiceNumber || s.id;
+        entries.push({
+          date: s.date || '',
+          ref,
+          typeKey: 'typeTaxInv',
+          badgeCls: 'bg-blue-500/20 text-blue-300',
+          desc: (s.items && s.items.length > 0 ? s.items.map(it => `${it.qty} ${translateUnit(it.unit)} ${it.productName ? it.productName.split('/')[0].trim() : ''}`).join(' + ') : (s.customerName || '')),
+          debit: debtAmt,
+          credit: 0,
+          actionHtml: `<button onclick="previewInvoicePdf('${ref}')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center justify-center gap-1 font-semibold text-[11px] mx-auto"><span>📄</span> <span data-key="btnPreview">${tr('btnPreview')}</span></button>`
+        });
+      });
+
+      receiptsArr.forEach(r => {
+        if (!matchesCustomer(r)) return;
+        const amt = Number(r.amount) || 0;
+        if (amt <= 0) return;
+        const ref = r.receiptNumber || r.id;
+        entries.push({
+          date: r.date || '',
+          ref,
+          typeKey: 'typeReceipt',
+          badgeCls: 'bg-green-500/20 text-green-300',
+          desc: r.notes || (r.customerName || ''),
+          debit: 0,
+          credit: amt,
+          actionHtml: `<div class="flex items-center justify-center gap-1.5"><button onclick="previewReceiptPdf('${ref}')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-[#C5A059] border border-[#C5A059]/40 flex items-center gap-1 font-semibold text-[11px]"><span>📄</span></button><button onclick="openEditReceiptModal('${ref}')" class="px-2 py-1 rounded bg-[#25252D] hover:bg-[#33333E] text-blue-400 border border-blue-500/40 flex items-center gap-1 font-semibold text-[11px]"><span>✏️</span></button></div>`
+        });
+      });
+
+      entries.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      let totalDebit = 0;
+      let totalCredit = 0;
+      let runningBal = 0;
+
+      const stmtBody = document.getElementById('statementTableBody') || document.querySelector('#view-statements tbody');
+      if (stmtBody) {
+        if (entries.length === 0) {
+          stmtBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-gray-500" data-key="noLedgerRecorded">${tr('noLedgerRecorded')}</td></tr>`;
+        } else {
+          stmtBody.innerHTML = entries.map(e => {
+            totalDebit += e.debit;
+            totalCredit += e.credit;
+            runningBal += (e.debit - e.credit);
+            return `
+              <tr class="${e.credit > 0 ? 'bg-green-500/5' : ''}">
+                <td class="py-2.5 px-3 font-mono text-gray-400 whitespace-nowrap">${e.date}</td>
+                <td class="py-2.5 px-3 font-mono text-[#C5A059] whitespace-nowrap">${e.ref}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded ${e.badgeCls}" data-key="${e.typeKey}">${tr(e.typeKey)}</span></td>
+                <td class="py-2.5 px-3">${e.desc}</td>
+                <td class="py-2.5 px-3 font-mono ${e.debit > 0 ? 'text-orange-400 font-semibold' : 'text-gray-500'} whitespace-nowrap">${e.debit > 0 ? '₪ ' + e.debit.toLocaleString('en-US', {minimumFractionDigits: 2}) : '-'}</td>
+                <td class="py-2.5 px-3 font-mono ${e.credit > 0 ? 'text-green-400 font-semibold' : 'text-gray-500'} whitespace-nowrap">${e.credit > 0 ? '₪ ' + e.credit.toLocaleString('en-US', {minimumFractionDigits: 2}) : '-'}</td>
+                <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">₪ ${runningBal.toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                <td class="py-2.5 px-3 text-center">${e.actionHtml}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      const sOpenEl = document.getElementById('stmtOpeningBal');
+      if (sOpenEl) sOpenEl.textContent = '₪ 0.00';
+      const sDebEl = document.getElementById('stmtTotalDebit');
+      if (sDebEl) sDebEl.textContent = '₪ ' + totalDebit.toLocaleString('en-US', {minimumFractionDigits: 2});
+      const sCredEl = document.getElementById('stmtTotalCredit');
+      if (sCredEl) sCredEl.textContent = '₪ ' + totalCredit.toLocaleString('en-US', {minimumFractionDigits: 2});
+      const sBalEl = document.getElementById('stmtClosingBal');
+      if (sBalEl) sBalEl.textContent = '₪ ' + runningBal.toLocaleString('en-US', {minimumFractionDigits: 2});
     }
 
     // --- AUTH GATE, SUPER ADMIN BOOTSTRAP & AUDIT LOGGING ---
